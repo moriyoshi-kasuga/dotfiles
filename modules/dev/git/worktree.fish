@@ -529,7 +529,7 @@ function __ja_usage
   echo "Usage: ja [command] [args]"
   echo ""
   echo "Commands:"
-  echo "  (none)                Same as cd"
+  echo "  (none), -h, --help    Show this help"
   echo "  new [name] [-b base]  cd to the worktree for a branch, creating it from a local"
   echo "                        branch, origin/<name>, or a new branch (default: wip-<random>)"
   echo "  pr <num|url>          Checkout GitHub PR as worktree (needs gh)"
@@ -550,8 +550,13 @@ function ja --description "Git worktree helper"
   set -l cmd $argv[1]
   set -e argv[1]
 
+  if contains -- "$cmd" '' -h --help
+    __ja_usage
+    return
+  end
+
   set -l commands new pr extract mv land del cd home ls prune clean
-  if test -n "$cmd"; and not contains -- "$cmd" $commands
+  if not contains -- "$cmd" $commands
     __ja_usage
     return 1
   end
@@ -562,8 +567,6 @@ function ja --description "Git worktree helper"
   end
 
   switch "$cmd"
-    case ''
-      __ja_cd
     case new
       __ja_new $argv
     case pr
