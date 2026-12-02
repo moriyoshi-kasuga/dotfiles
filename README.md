@@ -88,9 +88,9 @@ unixpornではなく、シンプルさを保つための設定です。
 | `core` | 全ホスト             | このリポジトリのホストとして評価・適用・更新するのに要るもの (nix、nh、ユーザー、home-manager) |
 | `base` | 全ホスト             | OS の基本設定、zsh、vim、git、テーマ                                                           |
 | `dev`  | 端末で作業するホスト | fish と shell の道具、neovim、tmux、CLI ツール、tailscale                                      |
-| `pc`   | 画面を持つホスト     | `base` に加えて terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定                  |
+| `pc`   | 画面を持つホスト     | terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定                                  |
 
-`core` に書き足すのは `modules/core/` の下のファイルだけです。`pc` は `base` を含みます。
+`core` に書き足すのは `modules/core/` の下のファイルだけです。
 
 home 側の設定は次の 2 通りで入れます。
 

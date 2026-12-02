@@ -8,6 +8,7 @@ in
   flake.nixosConfigurations.desktop = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       nixos.core
+      nixos.base
       nixos.pc
       nixos.dev
       nixos."claude-code"

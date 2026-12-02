@@ -8,6 +8,7 @@ in
   flake.darwinConfigurations.laptop-mac = inputs.nix-darwin.lib.darwinSystem {
     modules = [
       darwin.core
+      darwin.base
       darwin.pc
       darwin.dev
       darwin."claude-code"
