@@ -4,8 +4,10 @@ return {
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.icons" },
     ft = "markdown",
     ---@module 'render-markdown'
+    ---@type render.md.UserConfig
     opts = {
-      render_modes = true,
+      -- insert mode では生の markdown を見せ、表の桁揃えなどで編集位置がずれないようにする
+      render_modes = { "n", "c", "t" },
       sign = {
         enabled = false,
       },
@@ -18,7 +20,7 @@ return {
         sign = false,
         width = "block",
         border = "thin",
-        right_pad = 1,
+        min_width = 40,
       },
       checkbox = {
         enabled = false,

@@ -44,6 +44,7 @@ vim.opt.smartindent = true
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.wildmode = "longest:full,full"
+vim.opt.conceallevel = 0
 
 if is_simple_mode then
   -- Simple mode: minimal history and no persistent state

@@ -15,6 +15,13 @@ return {
         solid = false,
       },
       term_colors = true,
+      custom_highlights = function(colors)
+        return {
+          -- render-markdown の表の罫線。既定の blue/lavender は本文より目立つので落とす
+          RenderMarkdownTableHead = { fg = colors.overlay1 },
+          RenderMarkdownTableRow = { fg = colors.surface2 },
+        }
+      end,
       lsp_styles = {
         underlines = {
           errors = { "undercurl" },
