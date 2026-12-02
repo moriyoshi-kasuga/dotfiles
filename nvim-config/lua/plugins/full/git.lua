@@ -68,6 +68,12 @@ return {
             end,
             desc = "Browse files or commits on GitHub",
           },
+          ["i"] = {
+            function(ctx)
+              require("kiln.actions").next_expand(ctx)
+              vim.api.nvim_feedkeys("zt", "n", false)
+            end,
+          },
         },
       },
     },
