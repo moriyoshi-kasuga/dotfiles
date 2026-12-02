@@ -22,7 +22,7 @@ let
   };
 in
 {
-  flake.modules.nixos.base =
+  flake.modules.nixos.core =
     { pkgs, ... }:
     {
       imports = [ common ];
@@ -43,7 +43,7 @@ in
       };
     };
 
-  flake.modules.darwin.base = {
+  flake.modules.darwin.core = {
     imports = [ common ];
   };
 }

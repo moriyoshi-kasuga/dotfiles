@@ -7,6 +7,7 @@ in
 {
   flake.nixosConfigurations.laptop-nixos = inputs.nixpkgs.lib.nixosSystem {
     modules = [
+      nixos.core
       nixos.pc
       nixos.nvidia
       ./_hardware-configuration.nix

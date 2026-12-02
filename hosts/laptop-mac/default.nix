@@ -7,6 +7,7 @@ in
 {
   flake.darwinConfigurations.laptop-mac = inputs.nix-darwin.lib.darwinSystem {
     modules = [
+      darwin.core
       darwin.pc
       darwin.omniwm
       darwin.ios-dev

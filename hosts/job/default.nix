@@ -7,6 +7,7 @@ in
 {
   flake.darwinConfigurations.job = inputs.nix-darwin.lib.darwinSystem {
     modules = [
+      darwin.core
       darwin.pc
       darwin.omniwm
       darwin.ios-dev

@@ -39,13 +39,13 @@ in
       '';
     };
 
-  flake.modules.nixos.base = {
+  flake.modules.nixos.core = {
     imports = [ common ];
 
     programs.nh.clean.dates = "weekly";
   };
 
-  flake.modules.darwin.base = {
+  flake.modules.darwin.core = {
     imports = [ common ];
 
     programs.nh.clean.interval = {

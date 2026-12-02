@@ -36,14 +36,18 @@
       };
     };
 
-  flake.modules.nixos.base = {
-    programs.fish.enable = true;
-  };
+  flake.modules.nixos.base =
+    { config, pkgs, ... }:
+    {
+      programs.fish.enable = true;
+      users.users.${config.people.primaryUser}.shell = pkgs.fish;
+    };
 
   flake.modules.darwin.base =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.fish.enable = true;
       environment.shells = [ pkgs.fish ];
+      users.users.${config.people.primaryUser}.shell = pkgs.fish;
     };
 }

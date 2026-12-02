@@ -5,12 +5,7 @@ let
   # home.username / home.homeDirectory は home-manager が users.users.<u> から自動で設定する。
   mkUserModule =
     extra:
-    {
-      pkgs,
-      config,
-      lib,
-      ...
-    }:
+    { config, lib, ... }:
     let
       username = config.people.primaryUser;
     in
@@ -35,16 +30,13 @@ let
       };
 
       config = lib.mkMerge [
-        {
-          users.users.${username}.shell = pkgs.fish;
-          home-manager.users.${username}.imports = [ config.people.home ];
-        }
+        { home-manager.users.${username}.imports = [ config.people.home ]; }
         (extra username)
       ];
     };
 in
 {
-  flake.modules.nixos.base = mkUserModule (username: {
+  flake.modules.nixos.core = mkUserModule (username: {
     users.users.${username} = {
       isNormalUser = true;
       description = username;
@@ -65,7 +57,7 @@ in
     nix.settings.trusted-users = [ username ];
   });
 
-  flake.modules.darwin.base = mkUserModule (username: {
+  flake.modules.darwin.core = mkUserModule (username: {
     system.primaryUser = username;
 
     # nix-darwin は knownUsers にいる user にだけ shell を反映する。

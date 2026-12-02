@@ -7,6 +7,7 @@ in
 {
   flake.nixosConfigurations.desktop = inputs.nixpkgs.lib.nixosSystem {
     modules = [
+      nixos.core
       nixos.pc
       nixos.amd
       nixos.game

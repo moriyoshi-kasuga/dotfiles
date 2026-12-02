@@ -4,7 +4,7 @@ module や host の置き場所と書き方は、README.md の「Hosts」と「M
 
 ## 方針
 
-- `flake.modules.<class>.<aspect>` を直接書き、設計は dendritic pattern と import-tree に任せる。その上に載せる wrapper、mkHost のような helper、全ファイルに渡させる独自 key は作らず、提案もしない。1 ファイルの中で nixos と darwin の設定を共通化する let (`modules/users.nix` の mkUserModule など) は構わない。
+- `flake.modules.<class>.<aspect>` を直接書き、設計は dendritic pattern と import-tree に任せる。その上に載せる wrapper、mkHost のような helper、全ファイルに渡させる独自 key は作らず、提案もしない。1 ファイルの中で nixos と darwin の設定を共通化する let (`modules/core/users.nix` の mkUserModule など) は構わない。
 - 構成の改善は、module の置き場所と aspect の切り方、host の import の構成、設定の中身を対象にする。新しい仕組み (option、生成、script) を増やさない形を優先し、直し忘れは flake check で見つける。
 - README には最新の構成だけを書く。移行の手順や以前の構成は、README ではなくチャットで伝える。
 - commit と switch はユーザーがする。

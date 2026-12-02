@@ -7,6 +7,7 @@ in
 {
   flake.nixosConfigurations.sv-main = inputs.nixpkgs.lib.nixosSystem {
     modules = [
+      nixos.core
       nixos.base
       nixos.server
       ./_hardware-configuration.nix

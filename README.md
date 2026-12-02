@@ -81,19 +81,22 @@ unixpornではなく、シンプルさを保つための設定です。
 
 ### 層
 
-各ファイルは `flake.modules.<nixos|darwin>.<層>` に設定を書き足します。層は次の 2 つです。
+全ホストは `core` を import します。`core` には、このリポジトリのホストとして評価・適用・更新するのに要るものだけを入れます。
+`modules/core/` の下のファイルだけが `core` に書き足します。
+
+それ以外の各ファイルは `flake.modules.<nixos|darwin>.<層>` に設定を書き足します。層は次の 2 つです。
 
 | 層     | 対象             | 内容                                                                          |
 | :----- | :--------------- | :---------------------------------------------------------------------------- |
-| `base` | 全ホスト         | nix 設定、ユーザー、shell、editor、開発ツール、tailscale など                 |
+| `base` | 全ホスト         | shell、editor、開発ツール、tailscale など                                     |
 | `pc`   | 画面を持つホスト | `base` に加えて terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定 |
 
 home 側の設定は次の 2 通りで入れます。
 
-- 全ホスト共通のものは `flake.modules.homeManager.base` に書きます。`modules/home-manager.nix` が `nixos.base` / `darwin.base` から primaryUser に入れます。
+- 全ホスト共通のものは `flake.modules.homeManager.base` に書きます。`modules/core/home-manager.nix` が `nixos.base` / `darwin.base` から primaryUser に入れます。
 - 層や OS で絞るものは `flake.modules.<nixos|darwin>.<層>.people.home.imports` から入れます。
 
-ホストは `nixos.pc` / `nixos.base` / `darwin.pc` のどれか 1 つを import するだけで、home 側の設定も揃います。
+ホストは `core` と、`nixos.pc` / `nixos.base` / `darwin.pc` のどれか 1 つを import するだけで、home 側の設定も揃います。
 
 層に含めない任意の機能は、名前付きのモジュールとしてホストが個別に選びます。
 名前は定義しているファイルの名前 (ディレクトリならその名前) で、`modules/lang/` の下のものには `lang.` が付きます。homeManager のものは `people.home.imports` で選びます。
@@ -111,10 +114,7 @@ OS 固有の home 設定も `homeManager.*` の中で OS を判定せず、`nixo
 各ディレクトリに置くものの基準です。中身は網羅しません。
 
 - `modules/`
-  - `home-manager.nix`: home-manager の統合と層の配線
-  - `users.nix`: `people.primaryUser` / `people.flakeHost` / `people.home`
-  - `state-version.nix`: stateVersion
-  - `nix/`: nix 自体、nixpkgs、nh の設定
+  - `core/`: `core` の中身。nix 自体、nixpkgs、nh の設定、`people.primaryUser` / `people.flakeHost` / `people.home`、home-manager の統合と層の配線、stateVersion
   - `style/`: テーマ、フォント、壁紙などの見た目
   - `shell/`: 対話シェルと、シェルに組み込んで使う道具 (prompt、hook や alias で連携するもの、OS 差を埋める shim)
   - `editor/`: エディタ。言語ごとのツールは持たない
