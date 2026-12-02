@@ -52,6 +52,13 @@ let
     };
 in
 {
+  # GNU coreutils で、macOS でも Linux と同じオプションが使えるようにする
+  flake.modules.homeManager.base =
+    { pkgs, ... }:
+    {
+      home.packages = [ pkgs.coreutils ];
+    };
+
   flake.modules.darwin.base.people.home.imports = [ darwinNotify ];
   flake.modules.nixos.base.people.home.imports = [ linuxNotify ];
   flake.modules.nixos.pc.people.home.imports = [ linuxDesktop ];

@@ -11,9 +11,6 @@ _:
       };
 
       home.packages = with pkgs; [
-        coreutils
-        fastfetch
-
         ripgrep
         xh
         dust
