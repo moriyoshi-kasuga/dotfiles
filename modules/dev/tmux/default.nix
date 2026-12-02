@@ -1,7 +1,7 @@
 _:
 
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { pkgs, ... }:
     let
       shell = pkgs.lib.getExe pkgs.fish;

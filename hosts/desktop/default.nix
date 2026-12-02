@@ -9,6 +9,10 @@ in
     modules = [
       nixos.core
       nixos.pc
+      nixos.dev
+      nixos."claude-code"
+      nixos.docker
+      nixos.docs
       nixos.amd
       nixos.game
       nixos.iphone
@@ -89,6 +93,8 @@ in
           style.fonts.monospace = "monaspace-neon";
 
           people.home.imports = [
+            home."dev-service"
+            home."process-compose"
             home."lang.bash"
             home."lang.buf"
             home."lang.c"

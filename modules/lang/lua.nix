@@ -1,8 +1,8 @@
 _:
 
 {
-  # nvim の設定は lua なので、どの host でも書けるように language server と formatter は base に入れる
-  flake.modules.homeManager.base =
+  # nvim の設定は lua なので、nvim を使う host ならどこでも書けるように language server と formatter は dev に入れる
+  flake.modules.homeManager.dev =
     { pkgs, ... }:
     {
       programs.neovim.extraPackages = with pkgs; [

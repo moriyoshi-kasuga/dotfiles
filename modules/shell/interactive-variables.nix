@@ -5,7 +5,7 @@ _:
   # home.sessionVariables に入れると、niri-session がログインシェルの環境を丸ごと
   # systemd --user に取り込むため、compositor や GUI アプリにまで漏れて
   # 別の nixpkgs でビルドされたバイナリが違うライブラリを読み込んでしまう。
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { config, lib, ... }:
     let
       vars = config.shell.interactiveVariables;

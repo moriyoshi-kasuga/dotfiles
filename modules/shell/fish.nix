@@ -24,7 +24,7 @@
       ) (config.flake.nixosConfigurations // config.flake.darwinConfigurations);
     };
 
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { pkgs, lib, ... }:
     {
       programs.fish = {
@@ -36,14 +36,14 @@
       };
     };
 
-  flake.modules.nixos.base =
+  flake.modules.nixos.dev =
     { config, pkgs, ... }:
     {
       programs.fish.enable = true;
       users.users.${config.people.primaryUser}.shell = pkgs.fish;
     };
 
-  flake.modules.darwin.base =
+  flake.modules.darwin.dev =
     { config, pkgs, ... }:
     {
       programs.fish.enable = true;

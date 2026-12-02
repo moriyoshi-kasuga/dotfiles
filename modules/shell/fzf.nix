@@ -1,7 +1,7 @@
 _:
 
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { config, ... }:
     let
       c = config.style.palette;

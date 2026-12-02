@@ -9,6 +9,10 @@ in
     modules = [
       darwin.core
       darwin.pc
+      darwin.dev
+      darwin."claude-code"
+      darwin.docker
+      darwin.docs
       darwin.omniwm
       darwin.ios-dev
       {
@@ -17,6 +21,8 @@ in
         people.flakeHost = "laptop-mac";
 
         people.home.imports = [
+          home."dev-service"
+          home."process-compose"
           home."lang.bash"
           home."lang.c"
           home."lang.dockerfile"

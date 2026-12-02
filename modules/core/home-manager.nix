@@ -11,8 +11,8 @@ let
 in
 {
   # core は home-manager を統合し、homeManager.core を primaryUser に入れる。
-  # 層の配線: base は全 host、pc は画面を持つ host。homeManager.base は base から primaryUser に入る。
-  # 層や OS で絞る home 設定は、各ファイルが nixos.<層> / darwin.<層> の people.home.imports から入れる。
+  # homeManager.base / homeManager.dev は、nixos.<名前> / darwin.<名前> から primaryUser に入る。
+  # 層や OS で絞る home 設定は、各ファイルが nixos.<名前> / darwin.<名前> の people.home.imports から入れる。
   flake.modules.nixos.core = {
     imports = [ inputs.home-manager.nixosModules.home-manager ];
     home-manager = homeManagerCommon;
@@ -26,6 +26,8 @@ in
 
   flake.modules.nixos.base.people.home.imports = [ homeManager.base ];
   flake.modules.darwin.base.people.home.imports = [ homeManager.base ];
+  flake.modules.nixos.dev.people.home.imports = [ homeManager.dev ];
+  flake.modules.darwin.dev.people.home.imports = [ homeManager.dev ];
 
   flake.modules.nixos.pc.imports = [ nixos.base ];
   flake.modules.darwin.pc.imports = [ darwin.base ];

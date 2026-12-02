@@ -5,9 +5,8 @@ let
     "1.1.1.1"
     "8.8.8.8"
   ];
-in
-{
-  flake.modules.homeManager.base = {
+
+  home = {
     home.shellAliases = {
       d = "docker";
       dc = "docker compose";
@@ -41,10 +40,13 @@ in
       end
     '';
   };
-
-  flake.modules.nixos.base =
+in
+{
+  flake.modules.nixos.docker =
     { config, ... }:
     {
+      people.home.imports = [ home ];
+
       virtualisation = {
         docker = {
           enable = true;
@@ -63,7 +65,8 @@ in
   };
 
   # homebrew は darwin.pc でだけ有効にしている
-  flake.modules.darwin.pc = {
+  flake.modules.darwin.docker = {
+    people.home.imports = [ home ];
     homebrew.casks = [
       "docker-desktop"
     ];

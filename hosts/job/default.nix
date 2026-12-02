@@ -9,6 +9,10 @@ in
     modules = [
       darwin.core
       darwin.pc
+      darwin.dev
+      darwin."claude-code"
+      darwin.docker
+      darwin.docs
       darwin.omniwm
       darwin.ios-dev
       {
@@ -19,6 +23,8 @@ in
         people.home = {
           terminal.wezterm.bigMonitor = true;
           imports = [
+            home."dev-service"
+            home."process-compose"
             home."lang.rust"
             home."lang.node"
             home."lang.lua"

@@ -1,7 +1,7 @@
 { inputs, ... }:
 
-{
-  flake.modules.homeManager.base =
+let
+  home =
     { lib, pkgs, ... }:
     let
       fromDir = dir: map (rel: lib.nameValuePair (baseNameOf rel) "${dir}/${rel}");
@@ -46,4 +46,8 @@
         plugins = { inherit superpowers; };
       };
     };
+in
+{
+  flake.modules.nixos."claude-code".people.home.imports = [ home ];
+  flake.modules.darwin."claude-code".people.home.imports = [ home ];
 }

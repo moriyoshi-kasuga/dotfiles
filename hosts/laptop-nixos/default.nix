@@ -9,6 +9,10 @@ in
     modules = [
       nixos.core
       nixos.pc
+      nixos.dev
+      nixos."claude-code"
+      nixos.docker
+      nixos.docs
       nixos.nvidia
       ./_hardware-configuration.nix
       {
@@ -25,6 +29,8 @@ in
         };
 
         people.home.imports = [
+          home."dev-service"
+          home."process-compose"
           home."lang.bash"
           home."lang.buf"
           home."lang.c"

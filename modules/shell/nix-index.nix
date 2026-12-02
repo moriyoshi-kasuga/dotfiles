@@ -2,7 +2,7 @@
 
 {
   # ビルド済みの nix-index の DB で、コマンドがどのパッケージにあるかを nix-locate で引けるようにする。
-  flake.modules.homeManager.base = {
+  flake.modules.homeManager.dev = {
     imports = [ inputs.nix-index-database.homeModules.nix-index ];
 
     programs.nix-index = {

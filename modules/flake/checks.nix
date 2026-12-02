@@ -35,11 +35,11 @@
       # system. This lets Linux CI catch broken darwin configurations too.
       allConfigs = config.flake.nixosConfigurations // config.flake.darwinConfigurations;
 
-      # core と層 (base / pc) を除いた、ホストが個別に選ぶ module の名前
+      # core、base、dev、pc を除いた、ホストが個別に選ぶ module の名前
       aspects =
         class:
         lib.concatStringsSep "\n" (
-          lib.subtractLists [ "core" "base" "pc" ] (lib.attrNames config.flake.modules.${class})
+          lib.subtractLists [ "core" "base" "dev" "pc" ] (lib.attrNames config.flake.modules.${class})
         );
     in
     {

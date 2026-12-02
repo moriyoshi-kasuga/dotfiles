@@ -2,12 +2,8 @@
 
 let
   nixpkgs.overlays = [ inputs.nix-claude-code.overlays.default ];
-in
-{
-  flake.modules.nixos.base = { inherit nixpkgs; };
-  flake.modules.darwin.base = { inherit nixpkgs; };
 
-  flake.modules.homeManager.base =
+  home =
     { pkgs, config, ... }:
     let
       notify = "${config.home.profileDirectory}/bin/notify";
@@ -158,4 +154,14 @@ in
         };
       };
     };
+in
+{
+  flake.modules.nixos."claude-code" = {
+    inherit nixpkgs;
+    people.home.imports = [ home ];
+  };
+  flake.modules.darwin."claude-code" = {
+    inherit nixpkgs;
+    people.home.imports = [ home ];
+  };
 }

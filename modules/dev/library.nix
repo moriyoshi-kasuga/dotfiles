@@ -79,7 +79,7 @@ let
     };
 in
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     {
       lib,
       pkgs,
@@ -123,8 +123,8 @@ in
       };
     };
 
-  # nix-ld と対話シェルの LD_LIBRARY_PATH には、層ごとに同じライブラリを入れる
-  flake.modules.nixos.base =
+  # nix-ld と対話シェルの LD_LIBRARY_PATH には、dev と pc でそれぞれ同じライブラリを入れる
+  flake.modules.nixos.dev =
     { pkgs, ... }:
     {
       programs.nix-ld = {
@@ -141,5 +141,5 @@ in
       people.home.library.libs = guiLinuxLibs pkgs;
     };
 
-  flake.modules.darwin.base.people.home.imports = [ darwinHome ];
+  flake.modules.darwin.dev.people.home.imports = [ darwinHome ];
 }

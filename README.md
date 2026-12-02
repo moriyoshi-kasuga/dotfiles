@@ -81,29 +81,28 @@ unixpornではなく、シンプルさを保つための設定です。
 
 ### 層
 
-全ホストは `core` を import します。`core` には、このリポジトリのホストとして評価・適用・更新するのに要るものだけを入れます。
-`modules/core/` の下のファイルだけが `core` に書き足します。
+各ファイルは `flake.modules.<nixos|darwin>.<名前>` に設定を書き足します。ホストが import する名前は次の 4 つと、下の任意の機能です。
 
-それ以外の各ファイルは `flake.modules.<nixos|darwin>.<層>` に設定を書き足します。層は次の 2 つです。
+| 名前   | 対象                 | 内容                                                                                           |
+| :----- | :------------------- | :--------------------------------------------------------------------------------------------- |
+| `core` | 全ホスト             | このリポジトリのホストとして評価・適用・更新するのに要るもの (nix、nh、ユーザー、home-manager) |
+| `base` | 全ホスト             | OS の基本設定、zsh、vim、git、テーマ                                                           |
+| `dev`  | 端末で作業するホスト | fish と shell の道具、neovim、tmux、CLI ツール、tailscale                                      |
+| `pc`   | 画面を持つホスト     | `base` に加えて terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定                  |
 
-| 層     | 対象             | 内容                                                                          |
-| :----- | :--------------- | :---------------------------------------------------------------------------- |
-| `base` | 全ホスト         | shell、editor、開発ツール、tailscale など                                     |
-| `pc`   | 画面を持つホスト | `base` に加えて terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定 |
+`core` に書き足すのは `modules/core/` の下のファイルだけです。`pc` は `base` を含みます。
 
 home 側の設定は次の 2 通りで入れます。
 
-- 全ホスト共通のものは `flake.modules.homeManager.base` に書きます。`modules/core/home-manager.nix` が `nixos.base` / `darwin.base` から primaryUser に入れます。
-- 層や OS で絞るものは `flake.modules.<nixos|darwin>.<層>.people.home.imports` から入れます。
+- `core` / `base` / `dev` に入れるものは `flake.modules.homeManager.<名前>` に書きます。`modules/core/home-manager.nix` が `nixos.<名前>` / `darwin.<名前>` から primaryUser に入れます。
+- OS で絞るものや `pc` のものは `flake.modules.<nixos|darwin>.<名前>.people.home.imports` から入れます。
 
-ホストは `core` と、`nixos.pc` / `nixos.base` / `darwin.pc` のどれか 1 つを import するだけで、home 側の設定も揃います。
-
-層に含めない任意の機能は、名前付きのモジュールとしてホストが個別に選びます。
+それ以外の任意の機能は、名前付きのモジュールとしてホストが個別に選びます。
 名前は定義しているファイルの名前 (ディレクトリならその名前) で、`modules/lang/` の下のものには `lang.` が付きます。homeManager のものは `people.home.imports` で選びます。
 
-- homeManager: `lang.bash` / `lang.buf` / `lang.c` / `lang.dockerfile` / `lang.elm` / `lang.github-actions` / `lang.go` / `lang.haskell` / `lang.jvm` / `lang.just` / `lang.lua` / `lang.markdown` / `lang.nix` / `lang.node` / `lang.python` / `lang.rust` / `lang.toml` / `lang.typst` / `lang.web`
-- nixos: `amd` / `nvidia` / `iphone` / `game` / `server`
-- darwin: `ios-dev` / `omniwm`
+- homeManager: `dev-service` / `process-compose` / `lang.bash` / `lang.buf` / `lang.c` / `lang.dockerfile` / `lang.elm` / `lang.github-actions` / `lang.go` / `lang.haskell` / `lang.jvm` / `lang.just` / `lang.lua` / `lang.markdown` / `lang.nix` / `lang.node` / `lang.python` / `lang.rust` / `lang.toml` / `lang.typst` / `lang.web`
+- nixos: `claude-code` / `docker` / `docs` / `amd` / `nvidia` / `iphone` / `game` / `server`
+- darwin: `claude-code` / `docker` / `docs` / `ios-dev` / `omniwm`
 
 ### ディレクトリ
 

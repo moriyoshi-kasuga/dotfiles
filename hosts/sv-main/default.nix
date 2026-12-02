@@ -9,6 +9,8 @@ in
     modules = [
       nixos.core
       nixos.base
+      nixos.dev
+      nixos.docker
       nixos.server
       ./_hardware-configuration.nix
       {

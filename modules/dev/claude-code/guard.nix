@@ -79,18 +79,8 @@ let
       };
       text = builtins.readFile ./pre-tool-use-guard.sh;
     };
-in
-{
-  perSystem =
-    { pkgs, ... }:
-    {
-      checks.claude-guard = pkgs.runCommand "claude-guard" { nativeBuildInputs = [ pkgs.jq ]; } ''
-        bash ${./pre-tool-use-guard-test.sh} ${lib.getExe (mkGuard pkgs)}
-        touch "$out"
-      '';
-    };
 
-  flake.modules.homeManager.base =
+  home =
     { pkgs, ... }:
     {
       programs.claude-code.settings = {
@@ -112,4 +102,17 @@ in
         ];
       };
     };
+in
+{
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.claude-guard = pkgs.runCommand "claude-guard" { nativeBuildInputs = [ pkgs.jq ]; } ''
+        bash ${./pre-tool-use-guard-test.sh} ${lib.getExe (mkGuard pkgs)}
+        touch "$out"
+      '';
+    };
+
+  flake.modules.nixos."claude-code".people.home.imports = [ home ];
+  flake.modules.darwin."claude-code".people.home.imports = [ home ];
 }
