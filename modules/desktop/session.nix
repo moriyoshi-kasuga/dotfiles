@@ -1,6 +1,7 @@
 _:
 
 {
+  # ログインしたデスクトップのセッションを支えるもの: 入力、ディスク、電源、鍵、権限、ユーザーのプロセスの管理
   flake.modules.nixos.pc = {
     services.libinput.enable = true;
     services.udisks2.enable = true;
