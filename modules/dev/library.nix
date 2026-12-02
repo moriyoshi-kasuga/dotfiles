@@ -123,22 +123,25 @@ in
       };
     };
 
-  # nix-ld と対話シェルの LD_LIBRARY_PATH には、dev と pc でそれぞれ同じライブラリを入れる
+  # nix-ld と対話シェルの LD_LIBRARY_PATH には同じライブラリを入れる。画面のある host にだけ GUI 向けのものを足す
   flake.modules.nixos.dev =
-    { pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      libs =
+        headlessLinuxLibs pkgs
+        ++ lib.optionals config.services.graphical-desktop.enable (guiLinuxLibs pkgs);
+    in
     {
       programs.nix-ld = {
         enable = true;
-        libraries = headlessLinuxLibs pkgs;
+        libraries = libs;
       };
-      people.home.library.libs = headlessLinuxLibs pkgs;
-    };
-
-  flake.modules.nixos.pc =
-    { pkgs, ... }:
-    {
-      programs.nix-ld.libraries = guiLinuxLibs pkgs;
-      people.home.library.libs = guiLinuxLibs pkgs;
+      people.home.library.libs = libs;
     };
 
   flake.modules.darwin.dev.people.home.imports = [ darwinHome ];
