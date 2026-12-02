@@ -13,7 +13,7 @@ in
       nixos.dev
       nixos."claude-code"
       nixos.docker
-      nixos.docs
+      nixos.vivify
       nixos.nvidia
       ./_hardware-configuration.nix
       {
@@ -30,7 +30,7 @@ in
         };
 
         people.home.imports = [
-          home."dev-service"
+          home.postgresql
           home."process-compose"
           home."lang.bash"
           home."lang.buf"

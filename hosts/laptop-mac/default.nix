@@ -13,7 +13,7 @@ in
       darwin.dev
       darwin."claude-code"
       darwin.docker
-      darwin.docs
+      darwin.vivify
       darwin.omniwm
       darwin.ios-dev
       {
@@ -22,7 +22,7 @@ in
         people.flakeHost = "laptop-mac";
 
         people.home.imports = [
-          home."dev-service"
+          home.postgresql
           home."process-compose"
           home."lang.bash"
           home."lang.c"

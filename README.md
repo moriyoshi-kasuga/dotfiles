@@ -100,9 +100,9 @@ home 側の設定は次の 2 通りで入れます。
 それ以外の任意の機能は、名前付きのモジュールとしてホストが個別に選びます。
 名前は定義しているファイルの名前 (ディレクトリならその名前) で、`modules/lang/` の下のものには `lang.` が付きます。homeManager のものは `people.home.imports` で選びます。
 
-- homeManager: `dev-service` / `process-compose` / `lang.bash` / `lang.buf` / `lang.c` / `lang.dockerfile` / `lang.elm` / `lang.github-actions` / `lang.go` / `lang.haskell` / `lang.jvm` / `lang.just` / `lang.lua` / `lang.markdown` / `lang.nix` / `lang.node` / `lang.python` / `lang.rust` / `lang.toml` / `lang.typst` / `lang.web`
-- nixos: `claude-code` / `docker` / `docs` / `amd` / `nvidia` / `iphone` / `game` / `server`
-- darwin: `claude-code` / `docker` / `docs` / `ios-dev` / `omniwm`
+- homeManager: `postgresql` / `process-compose` / `lang.bash` / `lang.buf` / `lang.c` / `lang.dockerfile` / `lang.elm` / `lang.github-actions` / `lang.go` / `lang.haskell` / `lang.jvm` / `lang.just` / `lang.lua` / `lang.markdown` / `lang.nix` / `lang.node` / `lang.python` / `lang.rust` / `lang.toml` / `lang.typst` / `lang.web`
+- nixos: `claude-code` / `docker` / `vivify` / `amd` / `nvidia` / `iphone` / `game` / `server`
+- darwin: `claude-code` / `docker` / `vivify` / `ios-dev` / `omniwm`
 
 ### ディレクトリ
 

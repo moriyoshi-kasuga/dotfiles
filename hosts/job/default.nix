@@ -13,7 +13,7 @@ in
       darwin.dev
       darwin."claude-code"
       darwin.docker
-      darwin.docs
+      darwin.vivify
       darwin.omniwm
       darwin.ios-dev
       {
@@ -24,7 +24,7 @@ in
         people.home = {
           terminal.wezterm.bigMonitor = true;
           imports = [
-            home."dev-service"
+            home.postgresql
             home."process-compose"
             home."lang.rust"
             home."lang.node"

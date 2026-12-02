@@ -22,6 +22,7 @@ _:
         zip
         unzipNLS
         bottom
+        graphviz
       ];
 
       programs = {

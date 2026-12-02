@@ -1,7 +1,7 @@
 _:
 
 {
-  flake.modules.homeManager."dev-service" =
+  flake.modules.homeManager.postgresql =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [

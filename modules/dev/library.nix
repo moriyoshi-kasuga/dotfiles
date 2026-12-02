@@ -98,17 +98,15 @@ in
 
       config = {
         library.libs = with pkgs; [
-          imagemagick
-          ffmpeg
           curl
           openssl
           libssh
           sqlite
           icu
-          pkg-config
         ];
 
-        home.packages = libs;
+        # pkg-config は PKG_CONFIG_PATH を読むツールなので、ライブラリとしては見せない
+        home.packages = libs ++ [ pkgs.pkg-config ];
         shell.interactiveVariables = rec {
           # 存在しないディレクトリは pkg-config が無視する。評価中に pathExists で
           # 確かめると各ライブラリの dev 出力のビルドが必要になる (IFD)。

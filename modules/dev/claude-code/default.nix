@@ -22,6 +22,9 @@ let
         fi
       '';
 
+      # Claude Code は PDF をページの画像にして読むのに pdftoppm を使う
+      home.packages = [ pkgs.poppler-utils ];
+
       programs.claude-code = {
         enable = true;
         package = pkgs.claude-code;
