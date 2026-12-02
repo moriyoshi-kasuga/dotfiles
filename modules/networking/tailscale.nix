@@ -1,7 +1,7 @@
 _:
 
 {
-  flake.modules.nixos.dev = {
+  flake.modules.nixos.base = {
     services.tailscale = {
       enable = true;
       openFirewall = true;
@@ -10,7 +10,7 @@ _:
     networking.firewall.trustedInterfaces = [ "tailscale0" ];
   };
 
-  flake.modules.darwin.dev = {
+  flake.modules.darwin.base = {
     services.tailscale.enable = true;
   };
 }
