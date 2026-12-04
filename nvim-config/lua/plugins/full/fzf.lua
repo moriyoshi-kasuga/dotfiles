@@ -92,6 +92,12 @@ return {
             -- delta reads the rest of its style from the git config
             preview_pager = [[delta --width=$FZF_PREVIEW_COLUMNS --hunk-header-style=omit --file-style=omit]],
           },
+          -- SvelteKit generated types (.svelte-kit/) show up as references and
+          -- symbols of every route. Definitions keep them, since `./$types`
+          -- only resolves there.
+          workspace_symbols = {
+            file_ignore_patterns = { "%.svelte%-kit/" },
+          },
         },
         diagnostics = {
           prompt = "Diagnostics> ",
@@ -107,7 +113,7 @@ return {
       { "ga", function() require("fzf-lua").lsp_code_actions() end, desc = "Code Actions" },
       { "gd", function() require("fzf-lua").lsp_definitions() end, desc = "Goto Definition" },
       { "gD", function() require("fzf-lua").lsp_declarations() end, desc = "Goto Declaration" },
-      { "gr", function() require("fzf-lua").lsp_references() end, desc = "References" },
+      { "gr", function() require("fzf-lua").lsp_references({ file_ignore_patterns = { "%.svelte%-kit/" } }) end, desc = "References" },
       { "gI", function() require("fzf-lua").lsp_implementations() end, desc = "Goto Implementation" },
       { "gy", function() require("fzf-lua").lsp_typedefs() end, desc = "Goto T[y]pe Definition" },
       { "gsi", function() require("fzf-lua").lsp_incoming_calls() end, desc = "Call[s] Incoming" },
