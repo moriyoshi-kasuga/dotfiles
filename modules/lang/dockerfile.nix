@@ -2,8 +2,10 @@ _:
 
 {
   flake.modules.homeManager."lang.dockerfile" =
-    { pkgs, ... }:
+    _:
+    # ビルド失敗する。upstreamで修正されたらいれる
+    # { pkgs, ... }:
     {
-      programs.neovim.extraPackages = [ pkgs.hadolint ];
+      # programs.neovim.extraPackages = [ pkgs.hadolint ];
     };
 }
