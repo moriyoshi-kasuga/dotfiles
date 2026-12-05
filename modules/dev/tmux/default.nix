@@ -17,23 +17,30 @@ _:
         shortcut = "a";
         terminal = "tmux-256color";
         inherit shell;
+        plugins = [
+          {
+            plugin = pkgs.tmuxPlugins.dotbar;
+            extraConfig = ''
+              set -g @tmux-dotbar-position top
+              set -g @tmux-dotbar-bg default
+              set -g @tmux-dotbar-justify left
+            '';
+          }
+        ];
         extraConfig = builtins.readFile ./tmux.conf + ''
           set -g default-command "${shell}"
         '';
       };
 
+      catppuccin.tmux.enable = false;
+
+      programs.sesh = {
+        enable = true;
+        tmuxKey = "m";
+      };
+      # required by sesh
+      programs.fzf.tmux.enableShellIntegration = true;
+
       programs.fish.interactiveShellInit = builtins.readFile ./tmux.fish;
-
-      catppuccin.tmux.extraConfig = builtins.readFile ./tmux.conf.catppuccin;
-
-      home.file.".config/tmux/new-session.fish" = {
-        source = ./new-session.fish;
-        executable = true;
-      };
-
-      home.file.".config/tmux/break-to-session.fish" = {
-        source = ./break-to-session.fish;
-        executable = true;
-      };
     };
 }

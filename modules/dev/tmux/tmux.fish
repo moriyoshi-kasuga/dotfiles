@@ -1,3 +1,4 @@
+# sesh connect は tmux の外なら attach、中なら switch-client を選ぶ
 # tmux は `.` 以降をペイン指定として読むので、ターゲットは末尾に `:` を付けてセッション名に限定する
 function tn
   set -l name (string join " " $argv)
@@ -8,29 +9,11 @@ function tn
     echo "Error: Session '$name' already exists" >&2
     return 1
   end
-  tmux new-session -d -s "$name" -c (pwd); or return
-  if set -q TMUX
-    tmux switch-client -t "=$name:"
-  else
-    tmux attach-session -t "=$name:"
-  end
+  tmux new-session -d -s "$name" -c (pwd); and sesh connect "$name"
 end
 
-function tl
-  if test (count $argv) -eq 0
-    tmux ls
-    return
-  end
-  set -l list (string join "|" $argv)
-  tmux list-sessions -F '#{session_name}' | grep -iE "$list"
-end
-
-function __tmux_pick_session --description "Print one session matching <patterns>, asking fzf when ambiguous"
-  if test (count $argv) -eq 0
-    tmux list-sessions -F '#{session_name}'
-  else
-    tl $argv
-  end | fzf --select-1 --exit-0
+function __tmux_pick_session --description "Print one session matching any of <patterns>, asking fzf when ambiguous"
+  sesh list -t | fzf --select-1 --exit-0 --query (string join " | " $argv)
 end
 
 function ta
@@ -39,12 +22,7 @@ function ta
     return
   end
   set -l session (__tmux_pick_session $argv); or return
-  tmux a -t "=$session:"
-end
-
-function ts
-  set -l session (__tmux_pick_session $argv); or return
-  tmux switch -t "=$session:"
+  sesh connect "$session"
 end
 
 function tk
