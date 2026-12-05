@@ -2,9 +2,17 @@ _:
 
 {
   flake.modules.homeManager.dev =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      c = config.style.palette;
+      fd = "${lib.getExe pkgs.fd} --hidden --exclude .git";
+      bat = "${lib.getExe pkgs.bat} --color=always --style=numbers --line-range=:300";
+      tree = "${lib.getExe pkgs.eza} --tree --level=2 --color=always --icons=always";
+      accent = config.style.palette.${config.catppuccin.accent};
     in
     {
       programs.fzf = {
@@ -15,15 +23,31 @@ _:
             "-p 55%,65%"
           ];
         };
-      };
 
-      # fzf は catppuccin/nix に任せず palette から組み立てる: 背景を端末の透過に合わせるため
-      # bg:-1 / fg:-1 が必要で、モジュール側のテーマだと上書きされてしまう。
-      catppuccin.fzf.enable = false;
+        defaultCommand = "${fd} --type f";
+        # 色の土台は catppuccin/nix の FZF_DEFAULT_OPTS_FILE で、ここの指定はその後に読まれて上書きする
+        defaultOptions = [
+          "--bind=ctrl-/:toggle-preview"
+        ];
+        colors = {
+          prompt = accent;
+          pointer = accent;
+          label = accent;
+        };
 
-      home.sessionVariables = {
-        FZF_DEFAULT_COMMAND = "fd --hidden --type l --type f --type d --exclude .git --exclude .cache";
-        FZF_DEFAULT_OPTS = "--color=bg:-1,bg+:-1,hl:${c.red},hl+:${c.red},fg:-1,fg+:-1,header:-1,info:${c.mauve},pointer:${c.rosewater},marker:${c.rosewater},prompt:${c.mauve},spinner:${c.rosewater} --prompt='λ ' --pointer='▶' --marker='✓'";
+        fileWidget.command = fd;
+        fileWidget.options = [
+          "--input-label=' Files '"
+          "--preview='test -d {} && ${tree} {} || ${bat} {}'"
+        ];
+        changeDirWidget.command = "${fd} --type d";
+        changeDirWidget.options = [
+          "--input-label=' Directories '"
+          "--preview='${tree} {}'"
+        ];
+        historyWidget.options = [
+          "--input-label=' History '"
+        ];
       };
     };
 }

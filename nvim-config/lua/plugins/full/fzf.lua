@@ -50,7 +50,6 @@ return {
         },
         fzf_opts = {
           ["--no-scrollbar"] = true,
-          ["--layout"] = "reverse",
           ["--info"] = "inline",
           ["--ansi"] = "",
           ["--multi"] = "",
