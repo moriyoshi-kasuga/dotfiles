@@ -2,7 +2,7 @@
 
 let
   home =
-    { lib, pkgs, ... }:
+    { lib, ... }:
     let
       fromDir = dir: map (rel: lib.nameValuePair (baseNameOf rel) "${dir}/${rel}");
 
@@ -29,21 +29,11 @@ let
           "frontend-design"
           "webapp-testing"
         ];
-
-      # The thought-bug command replaces systematic-debugging, so the remaining
-      # superpowers skills that send bugs there are pointed at it instead.
-      superpowers = pkgs.runCommand "superpowers" { } ''
-        cp -r ${inputs.obra-superpowers} $out
-        chmod -R u+w $out
-        rm -r $out/skills/systematic-debugging
-        find $out/skills -name '*.md' -exec sed -i 's/\(superpowers:\)\?systematic-debugging/thought-bug/g' {} +
-      '';
     in
     {
       programs.claude-code = {
         commandsDir = ../../../commands;
         skills = lib.listToAttrs skills;
-        plugins = { inherit superpowers; };
       };
     };
 in

@@ -41,10 +41,6 @@
       url = "github:anthropics/skills";
       flake = false;
     };
-    obra-superpowers = {
-      url = "github:obra/superpowers";
-      flake = false;
-    };
     wallpapers = {
       url = "github:dharmx/walls";
       flake = false;
