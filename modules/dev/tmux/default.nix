@@ -14,7 +14,7 @@ _:
         clock24 = true;
         mouse = true;
         keyMode = "vi";
-        shortcut = "t";
+        shortcut = "a";
         terminal = "tmux-256color";
         inherit shell;
         extraConfig = builtins.readFile ./tmux.conf + ''
