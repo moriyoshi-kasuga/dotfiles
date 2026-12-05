@@ -30,18 +30,3 @@ function fish_user_key_bindings
   bind -M insert ctrl-p up-or-search
   bind -M insert ctrl-n down-or-search
 end
-
-function timer
-  if test -z $argv[1]
-    echo "Usage: timer <duration in seconds>"
-    return 1
-  end
-  set -l total $argv[1]
-  echo "Timer started for $total seconds..."
-  for i in (seq 0 $total)
-    printf "\r===== %d/%d seconds =====" $i $total
-    sleep 1
-  end
-  printf "\nTime's up!\n"
-end
-
