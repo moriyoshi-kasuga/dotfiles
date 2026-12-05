@@ -23,7 +23,6 @@ _:
     {
       imports = [
         ./_delta.nix
-        ./_lazygit.nix
       ];
 
       programs.git = {
