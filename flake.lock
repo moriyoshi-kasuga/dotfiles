@@ -90,6 +90,22 @@
         "type": "github"
       }
     },
+    "imozuru": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795666502,
+        "narHash": "sha256-Bb6jSbA8EJ1UKbxdvlvFo9tnL+H6wE9XSmzjrinse70=",
+        "owner": "MaryCache",
+        "repo": "imozuru",
+        "rev": "d33a9d8b261293b6051ec74f135f6b726d58b1be",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MaryCache",
+        "repo": "imozuru",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -239,6 +255,7 @@
         "catppuccin-palette": "catppuccin-palette",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
+        "imozuru": "imozuru",
         "import-tree": "import-tree",
         "mattpocock-skills": "mattpocock-skills",
         "nix-claude-code": "nix-claude-code",

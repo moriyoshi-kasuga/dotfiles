@@ -2,7 +2,7 @@
 
 let
   home =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     let
       fromDir = dir: map (rel: lib.nameValuePair (baseNameOf rel) "${dir}/${rel}");
 
@@ -28,9 +28,13 @@ let
           "claude-api"
           "frontend-design"
           "webapp-testing"
-        ];
+        ]
+        ++ fromDir "${inputs.imozuru}/skills" [ "imozuru" ];
     in
     {
+      # imozuru の scripts は Python 3.10 以上で動く。macOS の /usr/bin/python3 は古い
+      home.packages = [ pkgs.python3 ];
+
       programs.claude-code = {
         commandsDir = ../../../commands;
         skills = lib.listToAttrs skills;
