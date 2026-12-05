@@ -5,7 +5,6 @@ return {
   ---@type snacks.Config
   opts = {
     bigfile = { enabled = true },
-    dashboard = { enabled = true },
     indent = {
       enabled = true,
       scope = {
@@ -17,8 +16,6 @@ return {
     },
     input = { enabled = true },
     quickfile = { enabled = true },
-    zen = { enabled = true },
-    words = { enabled = true },
 
     terminal = {
       start_insert = true,
@@ -29,16 +26,10 @@ return {
           winblend = 0,
         },
         keys = {
-          term_hide = { "<C-.>", "hide", mode = "t", desc = "Hide terminal" },
+          term_hide = { "<C-/>", "hide", mode = "t", desc = "Hide terminal" },
         },
       },
     },
-
-    explorer = { enabled = false },
-    picker = { enabled = false },
-    scroll = { enabled = false },
-    notifier = { enabled = false },
-    statuscolumn = { enabled = false },
   },
   init = function()
     vim.api.nvim_create_autocmd("User", {
@@ -91,27 +82,6 @@ return {
       desc = "Toggle Terminal",
     },
     {
-      "[w",
-      function()
-        Snacks.words.jump(-vim.v.count1)
-      end,
-      desc = "Previous word",
-    },
-    {
-      "]w",
-      function()
-        Snacks.words.jump(vim.v.count1)
-      end,
-      desc = "Next word",
-    },
-    {
-      "<leader>z",
-      function()
-        Snacks.zen()
-      end,
-      desc = "Toggle Zen Mode",
-    },
-    {
       "<leader>wm",
       function()
         Snacks.zen.zoom()
@@ -124,8 +94,8 @@ return {
       function()
         Snacks.win({
           file = vim.api.nvim_get_runtime_file("doc/news.txt", false)[1],
-          width = 0.6,
-          height = 0.6,
+          width = 0.8,
+          height = 0.8,
           wo = {
             -- 空白を入れて見やすくする
             statuscolumn = " ",
