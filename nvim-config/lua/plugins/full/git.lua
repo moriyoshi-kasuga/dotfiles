@@ -45,7 +45,6 @@ return {
     lazy = false,
     version = "*",
     opts = {
-      kind = "tab",
       mappings = {
         common = {
           ["q"] = "close",
