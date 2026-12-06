@@ -3,7 +3,6 @@ return {
     "scalameta/nvim-metals",
     ft = { "scala", "sbt", "java", "mill" },
     dependencies = {
-      "mfussenegger/nvim-dap",
       "saghen/blink.cmp",
     },
     config = function(self)
@@ -16,12 +15,10 @@ return {
         metals_config.capabilities = vim.lsp.protocol.make_client_capabilities()
       end
 
-      local debugging_provider = pcall(require, "dap")
-
       metals_config.init_options = {
         compilerOptions = {},
-        debuggingProvider = debugging_provider,
-        testExplorerProvider = debugging_provider,
+        debuggingProvider = false,
+        testExplorerProvider = false,
         disableColorOutput = true,
         doctorProvider = "json",
         doctorVisibilityProvider = true,
@@ -53,8 +50,6 @@ return {
         map("<leader>mi", require("metals").import_build, "Import Build")
         map("<leader>mh", require("metals").hover_worksheet, "Hover Worksheet")
         map("<leader>mo", require("metals").organize_imports, "Organize Imports")
-
-        require("metals").setup_dap()
       end
 
       metals_config.settings = {

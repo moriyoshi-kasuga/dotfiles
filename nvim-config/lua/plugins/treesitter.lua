@@ -55,7 +55,7 @@ for _, object in ipairs(objects) do
     {
       "[" .. upper,
       move("goto_previous_end", move_query),
-      wode = { "n", "x", "o" },
+      mode = { "n", "x", "o" },
       expr = true,
       desc = "Previous " .. name .. " end",
     },

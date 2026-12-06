@@ -52,9 +52,6 @@ return {
       -- Configure diagnostics
       vim.diagnostic.config({
         virtual_text = true,
-        signs = true,
-        underline = true,
-        update_in_insert = false,
         severity_sort = true,
         float = {
           source = "if_many",
@@ -77,6 +74,7 @@ return {
       { "gk", function() vim.lsp.buf.signature_help() end, desc = "Signature Help" },
       { "gl", function() vim.lsp.codelens.run() end, desc = "CodeLens" },
       { "<leader>cd", function() vim.diagnostic.open_float() end, desc = "Line Diagnostics" },
+      { "<leader>cr", function() vim.lsp.buf.rename() end, desc = "Rename" },
     },
   },
 }

@@ -1,17 +1,5 @@
 return {
   {
-    "saecki/live-rename.nvim",
-    keys = {
-      {
-        "<leader>cr",
-        function()
-          require("live-rename").rename()
-        end,
-        desc = "Rename",
-      },
-    },
-  },
-  {
     "j-hui/fidget.nvim",
     event = "LspAttach",
     opts = {

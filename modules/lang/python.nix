@@ -19,8 +19,6 @@ _:
       programs.neovim.extraPackages = with pkgs; [
         ty
         ruff
-        # nvim-dap-python が起動する debugpy-adapter
-        python3Packages.debugpy
       ];
     };
 }

@@ -6,8 +6,4 @@ return {
       enable_tailwind = true,
     },
   },
-  {
-    "saghen/blink.cmp",
-    opts = {},
-  },
 }

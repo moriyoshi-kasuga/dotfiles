@@ -9,11 +9,6 @@ return {
       -- Nix (modules/style/catppuccin.nix) が wrapper の環境変数で渡す
       flavour = vim.env.CATPPUCCIN_FLAVOR or "macchiato",
       compile = { enabled = true },
-      transparent_background = false,
-      float = {
-        transparent = false,
-        solid = false,
-      },
       term_colors = true,
       custom_highlights = function(colors)
         return {

@@ -12,8 +12,6 @@ return {
         ["<C-k>"] = { "show_signature", "hide_signature", "fallback" },
         ["<C-space>"] = { "show", "cancel" },
         ["<C-y>"] = { "select_and_accept", "fallback" },
-        ["<S-CR>"] = { "fallback" },
-        ["<C-CR>"] = { "fallback" },
         ["<CR>"] = { "accept", "fallback" },
         ["<Tab>"] = { "snippet_forward", "fallback" },
         ["<S-Tab>"] = { "snippet_backward", "fallback" },
@@ -23,10 +21,6 @@ return {
 
         ["<C-b>"] = { "scroll_documentation_up", "fallback" },
         ["<C-f>"] = { "scroll_documentation_down", "fallback" },
-      },
-
-      appearance = {
-        nerd_font_variant = "mono",
       },
 
       cmdline = {
@@ -47,10 +41,6 @@ return {
         menu = {
           scrolloff = 1,
           scrollbar = false,
-        },
-
-        ghost_text = {
-          show_with_menu = false,
         },
 
         documentation = {
@@ -88,13 +78,6 @@ return {
           },
         },
       },
-
-      -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
-      -- You may use a lua implementation instead by using `implementation = "lua"` or fallback to the lua implementation,
-      -- when the Rust fuzzy matcher is not available, by using `implementation = "prefer_rust"`
-      --
-      -- See the fuzzy documentation for more information
-      fuzzy = { implementation = "prefer_rust_with_warning" },
     },
     opts_extend = { "sources.default" },
   },

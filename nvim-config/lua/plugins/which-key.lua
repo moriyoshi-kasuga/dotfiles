@@ -25,17 +25,11 @@ return {
       -- Test (Neotest)
       { "<leader>t", group = "test" },
 
-      -- Debug (nvim-dap)
-      { "<leader>d", group = "dap" },
-
       -- Scala / Java (metals, jdtls)
       { "<leader>m", group = "scala/java" },
 
       -- GitHub (octo.nvim)
       { "<leader>o", group = "octo" },
-
-      -- Peek (overlook.nvim)
-      { "<leader>p", group = "peek" },
 
       -- Search / Replace
       { "<leader>s", group = "search" },

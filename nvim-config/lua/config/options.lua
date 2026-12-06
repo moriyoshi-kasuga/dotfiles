@@ -14,7 +14,6 @@ vim.opt.mouse = ""
 -- disable nvim intro
 vim.opt.shortmess:append("sI")
 
-vim.opt.termguicolors = true
 vim.opt.laststatus = 3
 vim.opt.number = true
 vim.opt.relativenumber = true
@@ -44,7 +43,6 @@ vim.opt.smartindent = true
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.wildmode = "longest:full,full"
-vim.opt.conceallevel = 0
 
 if is_simple_mode then
   -- Simple mode: minimal history and no persistent state
@@ -104,10 +102,8 @@ vim.g.loaded_python3_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
 
--- Disable loading of built-in markdown syntax (use treesitter instead)
-vim.g.markdown_fenced_languages = {}
+-- ftplugin/markdown.vim の 4 スペースのインデント設定を使わない
 vim.g.markdown_recommended_style = 0
-vim.g.markdown_syntax_conceal = 0
 
 -- hide cmd
 vim.opt.showcmd = false
