@@ -14,6 +14,9 @@ _:
       grammarsPath = pkgs.symlinkJoin {
         name = "nvim-treesitter-grammars";
         paths = treesitterGrammars.dependencies;
+        # queries は TREESITTER_PATH (nvim-treesitter の runtime) から読む。
+        # 両方にあると inherits 先の query が重複し、深いネストで match_limit を超えて highlight が消える
+        postBuild = "rm -r $out/queries";
       };
       neovim = pkgs.neovim-unwrapped;
       neovimCmd = pkgs.lib.getExe neovim;
