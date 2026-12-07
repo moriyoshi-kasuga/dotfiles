@@ -41,10 +41,6 @@
       url = "github:anthropics/skills";
       flake = false;
     };
-    imozuru = {
-      url = "github:MaryCache/imozuru";
-      flake = false;
-    };
     wallpapers = {
       url = "github:dharmx/walls";
       flake = false;
