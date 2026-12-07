@@ -33,11 +33,7 @@ return {
           return
         end
 
-        -- Only lint if linter is configured for this filetype
-        local linters = lint.linters_by_ft[vim.bo.filetype]
-        if linters and #linters > 0 then
-          lint.try_lint(nil, { filter = installed })
-        end
+        lint.try_lint(nil, { filter = installed })
       end
 
       -- Auto-lint on these events
@@ -45,11 +41,6 @@ return {
       vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {
         group = lint_augroup,
         callback = try_lint,
-      })
-
-      -- Create a command to manually trigger linting
-      vim.api.nvim_create_user_command("Lint", try_lint, {
-        desc = "Trigger linting for current file",
       })
     end,
   },

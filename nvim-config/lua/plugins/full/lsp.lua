@@ -60,11 +60,6 @@ return {
         },
       })
 
-      -- nvim-highlight-colors already requests textDocument/documentColor from
-      -- every client (and also colors hex codes in buffers without LSP), so the
-      -- built-in highlighting would only repeat the same requests and extmarks.
-      vim.lsp.document_color.enable(false)
-
       -- toggle keymap is provided by Snacks.toggle.inlay_hints() (<leader>uh)
       vim.lsp.inlay_hint.enable(true)
     end,

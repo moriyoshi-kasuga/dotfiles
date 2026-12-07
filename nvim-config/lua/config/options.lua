@@ -1,5 +1,3 @@
-local is_simple_mode = require("config.util").is_in_simple_mode()
-
 vim.o.winborder = "single"
 
 vim.opt.backup = true
@@ -26,37 +24,30 @@ vim.opt.sidescrolloff = 8
 vim.opt.completeopt = "menu,menuone,noselect"
 vim.opt.pumheight = 10
 vim.opt.grepprg = "rg --vimgrep --smart-case"
-vim.opt.grepformat = "%f:%l:%c:%m"
 
+-- folds are off until `zi`; foldexpr only loads vim.treesitter when folds are computed
 vim.opt.foldenable = false
-if not is_simple_mode then
-  -- Full mode: treesitter-based folding is set up in autocmds.lua (deferred to avoid early vim.treesitter load)
-  vim.opt.foldlevel = 99
-end
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 vim.opt.smoothscroll = true
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 
 vim.opt.smartindent = true
+vim.opt.tabstop = 2
+vim.opt.softtabstop = 2
+vim.opt.shiftwidth = 2
+vim.opt.expandtab = true
 
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.wildmode = "longest:full,full"
 
-if is_simple_mode then
-  -- Simple mode: minimal history and no persistent state
-  vim.opt.shada = "!,'10,h" -- Minimal marks (10 files) and disable hlsearch on load
-  vim.opt.undofile = false
-  vim.opt.undolevels = 100
-  vim.opt.jumpoptions = "stack" -- Limit jumplist behavior
-else
-  -- Full mode: normal history settings
-  vim.opt.shada = "!,'50,<10,s5,h"
-  vim.opt.undofile = true
-  vim.opt.undolevels = 10000
-  vim.opt.jumpoptions = "view"
-end
+vim.opt.shada = "!,'50,<10,s5,h"
+vim.opt.undofile = true
+vim.opt.undolevels = 10000
+vim.opt.jumpoptions = "view"
 
 -- コマンドライン補完
 vim.opt.wildignorecase = true
@@ -70,9 +61,6 @@ vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
 -- git の diff.algorithm と揃える
 vim.opt.diffopt:append({ "linematch:60", "algorithm:histogram" })
-
--- セッション保存項目の最適化
-vim.opt.sessionoptions = "buffers,curdir,tabpages,winsize,help,globals,skiprtp"
 
 -- Linuxでもnixでpbcopyコマンドを提供しているので問題ない
 -- SSH接続時はローカルのpbcopyが使えないのでOSC52でホスト側クリップボードに転送する
@@ -101,9 +89,6 @@ vim.g.loaded_node_provider = 0
 vim.g.loaded_python3_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
-
--- ftplugin/markdown.vim の 4 スペースのインデント設定を使わない
-vim.g.markdown_recommended_style = 0
 
 -- hide cmd
 vim.opt.showcmd = false

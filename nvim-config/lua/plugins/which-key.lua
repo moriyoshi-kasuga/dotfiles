@@ -25,12 +25,6 @@ return {
       -- Test (Neotest)
       { "<leader>t", group = "test" },
 
-      -- Scala / Java (metals, jdtls)
-      { "<leader>m", group = "scala/java" },
-
-      -- GitHub (octo.nvim)
-      { "<leader>o", group = "octo" },
-
       -- Search / Replace
       { "<leader>s", group = "search" },
 

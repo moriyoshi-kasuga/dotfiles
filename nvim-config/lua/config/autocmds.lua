@@ -1,5 +1,3 @@
-local is_simple_mode = require("config.util").is_in_simple_mode()
-
 local function augroup(name)
   return vim.api.nvim_create_augroup("mori_" .. name, { clear = true })
 end
@@ -64,7 +62,6 @@ vim.api.nvim_create_autocmd("FileType", {
     "qf",
     "checkhealth",
     "man",
-    "dbout",
     "neotest-output",
     "neotest-output-panel",
     "neotest-summary",
@@ -77,38 +74,12 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- terminal buffers hold command output, not code
-vim.api.nvim_create_autocmd("TermOpen", {
-  group = augroup("terminal_window"),
-  callback = function()
-    vim.opt_local.number = false
-    vim.opt_local.relativenumber = false
-    vim.opt_local.statuscolumn = ""
-    vim.opt_local.list = false
-  end,
-})
-
-if is_simple_mode then
-  return
-end
-
--- switch to treesitter-based folding on first buffer open
-vim.api.nvim_create_autocmd("BufReadPost", {
-  group = augroup("treesitter_fold"),
-  once = true,
-  callback = function()
-    vim.opt.foldmethod = "expr"
-    vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-  end,
-})
-
 -- go to last loc when opening a buffer
 vim.api.nvim_create_autocmd("BufReadPost", {
   group = augroup("last_loc"),
   callback = function(event)
-    local exclude = { "gitcommit" }
     local buf = event.buf
-    if vim.tbl_contains(exclude, vim.bo[buf].filetype) or vim.b[buf].last_loc then
+    if vim.bo[buf].filetype == "gitcommit" or vim.b[buf].last_loc then
       return
     end
     vim.b[buf].last_loc = true

@@ -42,7 +42,6 @@ _:
         ];
 
         # 言語ごとの language server などは modules/lang/ の各ファイルが足す
-        extraPackages = [ pkgs.tree-sitter ];
       };
 
       home.packages = [

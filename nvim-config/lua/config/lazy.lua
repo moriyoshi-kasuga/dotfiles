@@ -33,11 +33,7 @@ require("lazy").setup({
     is_simple_mode and {} or { import = "plugins.full" },
   },
   change_detection = { enabled = false },
-  checker = { enabled = false },
   performance = {
-    cache = {
-      enabled = true,
-    },
     rtp = {
       paths = vim.tbl_filter(function(p)
         return p ~= ""

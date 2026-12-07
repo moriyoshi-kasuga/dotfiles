@@ -38,6 +38,21 @@ local function has_parser(ctx)
   return ok and decoded.inferredParser ~= vim.NIL
 end
 
+local formatters_by_ft = {
+  lua = { "stylua" },
+  rust = { "rustfmt" },
+  nix = { "nixfmt" },
+  sh = { "shfmt" },
+  bash = { "shfmt" },
+  python = { "ruff_format" },
+  markdown = { "rumdl" },
+  svelte = { "prettier" },
+  astro = { "prettier" },
+}
+for _, ft in ipairs(prettier_filetypes) do
+  formatters_by_ft[ft] = { "prettier" }
+end
+
 return {
   {
     "stevearc/conform.nvim",
@@ -59,38 +74,9 @@ return {
     opts = {
       -- Configure formatters by filetype
       -- Note: All formatters should be installed via Nix
-      formatters_by_ft = {
-        lua = { "stylua" },
-        rust = { "rustfmt" },
-        nix = { "nixfmt" },
-        sh = { "shfmt" },
-        bash = { "shfmt" },
-        python = { "ruff_format" },
-        java = { "spotless_gradle" },
-
-        css = { "prettier" },
-        scss = { "prettier" },
-        less = { "prettier" },
-        html = { "prettier" },
-        json = { "prettier" },
-        jsonc = { "prettier" },
-        yaml = { "prettier" },
-        markdown = { "rumdl" },
-        ["markdown.mdx"] = { "prettier" },
-        graphql = { "prettier" },
-        handlebars = { "prettier" },
-        javascript = { "prettier" },
-        javascriptreact = { "prettier" },
-        typescript = { "prettier" },
-        typescriptreact = { "prettier" },
-        svelte = { "prettier" },
-        astro = { "prettier" },
-      },
+      formatters_by_ft = formatters_by_ft,
 
       formatters = {
-        stylua = {
-          prepend_args = { "--indent-type", "Spaces" },
-        },
         ruff_format = {
           -- Prefer the ruff pinned in the project's .venv, so the result matches
           -- the project's own `ruff format --check` even when Nix's ruff is newer.
@@ -102,7 +88,7 @@ return {
           condition = function(_, ctx)
             return has_parser(ctx)
           end,
-          -- Follow the buffer's indent settings (config/tab.lua). With
+          -- Follow the buffer's indent settings (options.lua, ftplugin). With
           -- prefer-file, a project's prettier config (or .editorconfig) still
           -- wins and these CLI options are ignored.
           prepend_args = function(_, ctx)
@@ -118,10 +104,6 @@ return {
           end,
         },
       },
-
-      -- 不要のため無効化
-      format_on_save = false,
-      format_after_save = false,
     },
   },
 }

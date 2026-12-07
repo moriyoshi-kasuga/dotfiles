@@ -9,14 +9,6 @@ return {
       },
       progress = {
         poll_rate = 0,
-        ignore = {
-          function(msg)
-            if msg == nil or msg.title == nil then
-              return false
-            end
-            return msg.lsp_client.name == "metals" and string.find(msg.title, "Compiling ")
-          end,
-        },
       },
     },
     keys = {

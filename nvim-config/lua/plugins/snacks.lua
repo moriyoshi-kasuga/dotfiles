@@ -14,8 +14,6 @@ return {
         enabled = false,
       },
     },
-    input = { enabled = true },
-    quickfile = { enabled = true },
 
     terminal = {
       start_insert = true,
@@ -87,21 +85,6 @@ return {
         Snacks.zen.zoom()
       end,
       desc = "Toggle Zoom",
-    },
-    {
-      "<leader>N",
-      desc = "Neovim News",
-      function()
-        Snacks.win({
-          file = vim.api.nvim_get_runtime_file("doc/news.txt", false)[1],
-          width = 0.8,
-          height = 0.8,
-          wo = {
-            -- 空白を入れて見やすくする
-            statuscolumn = " ",
-          },
-        })
-      end,
     },
   },
 }

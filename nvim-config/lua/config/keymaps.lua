@@ -3,6 +3,7 @@ local map = vim.keymap.set
 map("i", "<C-e>", "<esc>o")
 
 map("n", "<leader>n", "<cmd>enew | set ft=markdown<cr>", { desc = "New Blank Buf with md" })
+map("n", "<leader>N", "<cmd>help news<cr>", { desc = "Neovim News" })
 
 -- Neovim's LSP defaults (grn, gra, ...) start with gr, which makes the gr references
 -- mapping in fzf.lua wait for timeoutlen. The same actions live on other keys here.
