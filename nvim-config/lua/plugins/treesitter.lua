@@ -64,12 +64,6 @@ end
 
 return {
   {
-    "nvim-treesitter/nvim-treesitter",
-    event = "VeryLazy",
-    branch = "main",
-  },
-
-  {
     "nvim-treesitter/nvim-treesitter-textobjects",
     branch = "main",
     opts = {

@@ -31,16 +31,4 @@ return {
       vim.cmd("colorscheme catppuccin-" .. opts.flavour)
     end,
   },
-  {
-    "folke/tokyonight.nvim",
-    -- loaded by lazy.nvim when picked with :colorscheme
-    lazy = true,
-    opts = {},
-  },
-  {
-    "rebelot/kanagawa.nvim",
-    -- loaded by lazy.nvim when picked with :colorscheme
-    lazy = true,
-    opts = {},
-  },
 }
