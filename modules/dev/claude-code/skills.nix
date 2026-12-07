@@ -22,7 +22,6 @@ let
           "engineering/code-review"
           "engineering/research"
           "engineering/prototype"
-          "engineering/pr"
         ]
         ++ fromDir "${inputs.anthropic-skills}/skills" [
           "claude-api"
