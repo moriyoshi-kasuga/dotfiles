@@ -1,9 +1,17 @@
 { inputs, ... }:
 
 let
+  # 壁紙は store のパスではなく、input を指すリンク (~/.local/share/wallpapers) から渡す。
+  # 渡したパスは noctalia などが state に保存するので、store のパスだと input の更新と GC で消える。
+  wallpapersDir = config: "${config.xdg.dataHome}/wallpapers";
+
+  commonHome = {
+    xdg.dataFile."wallpapers".source = inputs.wallpapers;
+  };
+
   # setWallpaper は画像のパスを 1 つ受け取って壁紙にする実行ファイルで、OS ごとに用意する
   mkRotateScript =
-    pkgs: setWallpaper:
+    config: pkgs: setWallpaper:
     pkgs.writeShellApplication {
       name = "wallpaper-rotate";
       runtimeInputs = [
@@ -11,17 +19,16 @@ let
         pkgs.yazi
       ];
       runtimeEnv = {
-        # Pinned via the `wallpapers` flake input.
-        WALLPAPER_SRC = inputs.wallpapers.outPath;
+        WALLPAPER_SRC = wallpapersDir config;
         SET_WALLPAPER = setWallpaper;
       };
       text = builtins.readFile ./wallpaper-rotate.sh;
     };
 
   darwinHome =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
-      rotateScript = mkRotateScript pkgs (
+      rotateScript = mkRotateScript config pkgs (
         pkgs.writeShellScript "set-wallpaper" ''
           /usr/bin/osascript \
             -e "tell application \"System Events\"" \
@@ -50,9 +57,9 @@ let
 
   # 壁紙の表示は noctalia (desktop/noctalia.nix、同じ nixos.pc) に任せる
   linuxHome =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
-      rotateScript = mkRotateScript pkgs (
+      rotateScript = mkRotateScript config pkgs (
         pkgs.writeShellScript "set-wallpaper" ''
           noctalia msg wallpaper-set "$1"
         ''
@@ -80,6 +87,12 @@ let
     };
 in
 {
-  flake.modules.darwin.pc.people.home.imports = [ darwinHome ];
-  flake.modules.nixos.pc.people.home.imports = [ linuxHome ];
+  flake.modules.darwin.pc.people.home.imports = [
+    commonHome
+    darwinHome
+  ];
+  flake.modules.nixos.pc.people.home.imports = [
+    commonHome
+    linuxHome
+  ];
 }
