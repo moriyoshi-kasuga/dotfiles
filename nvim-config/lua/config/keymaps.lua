@@ -1,12 +1,11 @@
 local map = vim.keymap.set
 
-map("i", "<C-e>", "<esc>o")
-
 map("n", "<leader>n", "<cmd>enew | set ft=markdown<cr>", { desc = "New Blank Buf with md" })
 map("n", "<leader>N", "<cmd>help news<cr>", { desc = "Neovim News" })
 
--- Neovim's LSP defaults (grn, gra, ...) start with gr, which makes the gr references
--- mapping in fzf.lua wait for timeoutlen. The same actions live on other keys here.
+-- Neovim 既定の LSP の割り当て（grn・gra・grr・gri・grt・grx）は意図して使わない
+-- 3打鍵のキーを好まないため、同じ機能は fzf.lua の gr・ga・gI・gy などの2打鍵に置いている
+-- 既定の割り当てが残っていると、gr が timeoutlen のあいだ待たされるので消す
 for _, lhs in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx" }) do
   pcall(vim.keymap.del, "n", lhs)
 end

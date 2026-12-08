@@ -6,21 +6,12 @@ return {
 
     opts = {
       keymap = {
-        -- set to 'none' to disable the 'default' preset
-        preset = "none",
+        preset = "default",
 
-        ["<C-k>"] = { "show_signature", "hide_signature", "fallback" },
         ["<C-space>"] = { "show", "cancel" },
-        ["<C-y>"] = { "select_and_accept", "fallback" },
         ["<CR>"] = { "accept", "fallback" },
-        ["<Tab>"] = { "snippet_forward", "fallback" },
-        ["<S-Tab>"] = { "snippet_backward", "fallback" },
-
-        ["<C-p>"] = { "select_prev", "fallback_to_mappings" },
-        ["<C-n>"] = { "select_next", "fallback_to_mappings" },
-
-        ["<C-b>"] = { "scroll_documentation_up", "fallback" },
-        ["<C-f>"] = { "scroll_documentation_down", "fallback" },
+        ["<Up>"] = false,
+        ["<Down>"] = false,
       },
 
       cmdline = {
@@ -67,7 +58,6 @@ return {
           },
           lsp = {
             score_offset = 25,
-            fallbacks = { "buffer" },
           },
           path = {
             score_offset = 100,

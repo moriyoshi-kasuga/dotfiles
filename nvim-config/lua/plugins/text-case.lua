@@ -1,16 +1,8 @@
 return {
   "johmsalas/text-case.nvim",
-  config = function()
-    require("textcase").setup({
-      prefix = "gh",
-    })
-  end,
-  keys = {
-    { "gh", desc = "text case" },
-  },
-  cmd = {
-    "Subs",
-    "TextCaseStartReplacingCommand",
-  },
+  -- :Subs の対話的な置換は、起動時に読み込んでいないと最初の1回では効かない
   event = "VeryLazy",
+  opts = {
+    prefix = "gh",
+  },
 }

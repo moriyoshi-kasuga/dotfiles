@@ -8,26 +8,28 @@ return {
     opts = function()
       local fzf = require("fzf-lua")
 
-      fzf.register_ui_select(function(ui_opts)
-        if ui_opts.kind == "copy_path" then
-          return { winopts = { height = 0.4, width = 0.7 } }
-        end
-        return {}
-      end)
-
-      local keymap = fzf.config.defaults.keymap
-      keymap.fzf["ctrl-u"] = "half-page-up"
-      keymap.fzf["ctrl-d"] = "half-page-down"
-      keymap.fzf["ctrl-f"] = "preview-page-down"
-      keymap.fzf["ctrl-b"] = "preview-page-up"
-      keymap.builtin["<c-f>"] = "preview-page-down"
-      keymap.builtin["<c-b>"] = "preview-page-up"
+      fzf.register_ui_select()
 
       local actions = fzf.actions
 
       ---@type fzf-lua.config
       ---@diagnostic disable-next-line: missing-fields
       return {
+        -- 先頭の true で fzf-lua の既定の割り当てを引き継ぐ
+        keymap = {
+          fzf = {
+            true,
+            ["ctrl-u"] = "half-page-up",
+            ["ctrl-d"] = "half-page-down",
+            ["ctrl-f"] = "preview-page-down",
+            ["ctrl-b"] = "preview-page-up",
+          },
+          builtin = {
+            true,
+            ["<c-f>"] = "preview-page-down",
+            ["<c-b>"] = "preview-page-up",
+          },
+        },
         winopts = {
           height = 0.85,
           width = 0.75,
@@ -125,23 +127,6 @@ return {
       -- 押しやすさを優先して、aにbindする
       { ",a", function() require("fzf-lua").buffers() end, desc = "Buffers" },
       { ",c", function() require("fzf-lua").colorschemes() end, desc = "Colorscheme" },
-      {
-        ",f",
-        function()
-          local fzf = require("fzf-lua")
-          fzf.fzf_exec("fd -H -E .git -t d", {
-            prompt = "Folders> ",
-            actions = {
-              ["default"] = function(selected)
-                if selected and selected[1] then
-                  require("oil").open(selected[1])
-                end
-              end,
-            },
-          })
-        end,
-        desc = "Open Folder by Oil",
-      },
       { ",h", function() require("fzf-lua").help_tags() end, desc = "Help Pages" },
       { ",j", function() require("fzf-lua").jumps() end, desc = "Jumplist" },
       { ",k", function() require("fzf-lua").keymaps() end, desc = "Keymaps" },
@@ -153,8 +138,6 @@ return {
       { ",D", function() require("fzf-lua").diagnostics_workspace() end, desc = "Diagnostics (Workspace)" },
       { ",e", function() require("fzf-lua").diagnostics_document({ severity_only = vim.diagnostic.severity.ERROR }) end, desc = "Error (Buffer)" },
       { ",E", function() require("fzf-lua").diagnostics_workspace({ severity_only = vim.diagnostic.severity.ERROR }) end, desc = "Error (Workspace)" },
-      { ",t", function() require("todo-comments.fzf").todo() end, desc = "Todo" },
-      { ",T", function() require("todo-comments.fzf").todo({ keywords = { "TODO", "FIX", "FIXME" } }) end, desc = "Todo/Fix/Fixme" },
       { ",o", function() require("fzf-lua").oldfiles() end, desc = "Recent Files" },
       { ",l", function() require("fzf-lua").lsp_document_symbols() end, desc = "Document Symbols" },
       { ",L", function() require("fzf-lua").lsp_live_workspace_symbols() end, desc = "Workspace Symbols" },

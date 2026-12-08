@@ -17,6 +17,20 @@ return {
       end,
       desc = "Next todo comment",
     },
+    {
+      ",t",
+      function()
+        require("todo-comments.fzf").todo()
+      end,
+      desc = "Todo",
+    },
+    {
+      ",T",
+      function()
+        require("todo-comments.fzf").todo({ keywords = { "TODO", "FIX", "FIXME" } })
+      end,
+      desc = "Todo/Fix/Fixme",
+    },
   },
   opts = {
     signs = false,

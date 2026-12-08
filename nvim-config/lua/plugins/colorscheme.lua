@@ -12,6 +12,8 @@ return {
       term_colors = true,
       custom_highlights = function(colors)
         return {
+          -- 現在行の行番号
+          CursorLineNr = { link = "Constant" },
           -- render-markdown の表の罫線。既定の blue/lavender は本文より目立つので落とす
           RenderMarkdownTableHead = { fg = colors.overlay1 },
           RenderMarkdownTableRow = { fg = colors.surface2 },

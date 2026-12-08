@@ -53,6 +53,15 @@ return {
       vim.diagnostic.config({
         virtual_text = true,
         severity_sort = true,
+        -- signcolumn は出さず、行番号の色で severity を示す
+        signs = {
+          numhl = {
+            [vim.diagnostic.severity.ERROR] = "DiagnosticError",
+            [vim.diagnostic.severity.WARN] = "DiagnosticWarn",
+            [vim.diagnostic.severity.INFO] = "DiagnosticInfo",
+            [vim.diagnostic.severity.HINT] = "DiagnosticHint",
+          },
+        },
         float = {
           source = "if_many",
           header = "",

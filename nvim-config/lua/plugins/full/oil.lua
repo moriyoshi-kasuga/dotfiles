@@ -139,6 +139,22 @@ return {
     end,
     keys = {
       { "<leader>e", "<cmd>Oil<CR>", desc = "Open Oil file browser" },
+      {
+        ",f",
+        function()
+          require("fzf-lua").fzf_exec("fd -H -E .git -t d", {
+            prompt = "Folders> ",
+            actions = {
+              ["default"] = function(selected)
+                if selected and selected[1] then
+                  require("oil").open(selected[1])
+                end
+              end,
+            },
+          })
+        end,
+        desc = "Open Folder by Oil",
+      },
     },
   },
 }

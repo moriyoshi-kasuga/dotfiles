@@ -19,7 +19,7 @@ _:
         postBuild = "rm -r $out/queries";
       };
       neovim = pkgs.neovim-unwrapped;
-      neovimCmd = pkgs.lib.getExe neovim;
+      finalNvim = lib.getExe config.programs.neovim.finalPackage;
       inherit (config.catppuccin) flavor;
     in
     {
@@ -46,11 +46,11 @@ _:
 
       home.packages = [
         (pkgs.writeShellScriptBin "simplenvim" ''
-          env NVIM_SIMPLE_MODE=1 CATPPUCCIN_FLAVOR=${flavor} ${neovimCmd} "$@"
+          env NVIM_SIMPLE_MODE=1 ${finalNvim} "$@"
         '')
         # Only path that writes nvim-config/lazy-lock.json; see config/lazy.lua.
         (pkgs.writeShellScriptBin "nvim-lazy-update" ''
-          env NVIM_LAZY_LOCK_UPDATE=1 ${lib.getExe config.programs.neovim.finalPackage} --headless "+Lazy! sync" +qa
+          env NVIM_LAZY_LOCK_UPDATE=1 ${finalNvim} --headless "+Lazy! sync" +qa
         '')
       ];
 

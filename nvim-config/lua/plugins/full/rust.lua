@@ -26,6 +26,7 @@ return {
           map("<leader>cJ", "<cmd>RustLsp joinLines<cr>", "Join Lines")
           map("gsr", "<cmd>RustLsp relatedDiagnostics<cr>", "Related Diagnostics")
         end,
+        -- rust-analyzer の既定値と同じ項目も、意図して明示している。消さない
         default_settings = {
           ["rust-analyzer"] = {
             completion = {
@@ -133,22 +134,7 @@ return {
       },
     },
     config = function(_, opts)
-      vim.g.rustaceanvim = vim.tbl_deep_extend("keep", vim.g.rustaceanvim or {}, opts or {})
-    end,
-  },
-
-  {
-    "stevearc/conform.nvim",
-    opts = function(_, opts)
-      opts.formatters_by_ft = opts.formatters_by_ft or {}
-      local default = opts.formatters_by_ft.rust
-      -- conform loads once, so look for Dioxus.toml per buffer at format time
-      opts.formatters_by_ft.rust = function(bufnr)
-        if vim.fs.root(bufnr, { "Dioxus.toml" }) then
-          return { "dioxus", lsp_format = "first" }
-        end
-        return default
-      end
+      vim.g.rustaceanvim = opts
     end,
   },
 
@@ -168,33 +154,5 @@ return {
         hover = true,
       },
     },
-    config = function(_, opts)
-      local crates = require("crates")
-      crates.setup(opts)
-
-      local function set_keymaps(bufnr)
-        local function map(lhs, rhs, desc)
-          vim.keymap.set("n", lhs, rhs, { silent = true, desc = desc, buffer = bufnr })
-        end
-        map("<leader>cv", crates.show_versions_popup, "Crate Versions")
-        map("<leader>cf", crates.show_features_popup, "Crate Features")
-        map("<leader>ci", crates.show_dependencies_popup, "Crate Dependencies")
-        map("<leader>cu", crates.update_crate, "Update Crate")
-        map("<leader>cU", crates.update_all_crates, "Update All Crates")
-        map("<leader>cg", crates.upgrade_crate, "Upgrade Crate")
-        map("<leader>cG", crates.upgrade_all_crates, "Upgrade All Crates")
-        map("<leader>co", crates.open_crates_io, "Open crates.io")
-        map("<leader>cx", crates.open_documentation, "Open docs.rs")
-        map("<leader>cr", crates.open_repository, "Open Repository")
-      end
-
-      set_keymaps(vim.api.nvim_get_current_buf())
-      vim.api.nvim_create_autocmd("BufRead", {
-        pattern = "Cargo.toml",
-        callback = function(ev)
-          set_keymaps(ev.buf)
-        end,
-      })
-    end,
   },
 }

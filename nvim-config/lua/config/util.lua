@@ -31,12 +31,10 @@ M.copy_path = function(path)
 end
 
 -- Pick one of the candidates with vim.ui.select and copy its path.
--- fzf.lua sizes the picker for the "copy_path" kind.
 ---@param candidates {label: string, value: string}[]
 M.select_path_to_copy = function(candidates)
   vim.ui.select(candidates, {
     prompt = "Copy Path:",
-    kind = "copy_path",
     format_item = function(item)
       return string.format("%-20s %s", item.label, item.value)
     end,

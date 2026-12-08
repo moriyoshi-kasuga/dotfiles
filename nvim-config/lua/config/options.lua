@@ -1,11 +1,9 @@
 vim.o.winborder = "single"
 
 vim.opt.backup = true
-local backup_dir = vim.fn.expand(vim.fn.stdpath("cache") .. "/.vim_backup")
-if vim.fn.isdirectory(backup_dir) == 0 then
-  vim.fn.mkdir(backup_dir, "p")
-end
-vim.opt.backupdir = backup_dir
+-- 既定の "."（編集中のファイルの隣）を外し、stdpath("state")/backup// だけにする
+-- ディレクトリは nvim が作り、末尾の // で同名ファイルの backup も衝突しない
+vim.opt.backupdir:remove(".")
 vim.opt.swapfile = false
 vim.opt.mouse = ""
 
@@ -15,6 +13,9 @@ vim.opt.shortmess:append("sI")
 vim.opt.laststatus = 3
 vim.opt.number = true
 vim.opt.relativenumber = true
+-- 現在行も相対番号と同じく右寄せにする。色は CursorLineNr と diagnostic の numhl (lsp.lua) が付ける
+vim.opt.signcolumn = "no"
+vim.o.statuscolumn = "%=%{v:virtnum ? '' : (v:relnum ? v:relnum : v:lnum)} "
 vim.opt.cursorline = true
 vim.opt.virtualedit = "block"
 vim.opt.updatetime = 200
@@ -62,26 +63,9 @@ vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 -- git の diff.algorithm と揃える
 vim.opt.diffopt:append({ "linematch:60", "algorithm:histogram" })
 
--- Linuxでもnixでpbcopyコマンドを提供しているので問題ない
+-- Linuxでもnixでpbcopyコマンドを提供しているので、自動検出に任せずpbcopyを指定する
 -- SSH接続時はローカルのpbcopyが使えないのでOSC52でホスト側クリップボードに転送する
-vim.g.clipboard = vim.env.SSH_CONNECTION
-    and {
-      name = "OSC 52",
-      copy = {
-        ["+"] = require("vim.ui.clipboard.osc52").copy("+"),
-        ["*"] = require("vim.ui.clipboard.osc52").copy("*"),
-      },
-      paste = {
-        ["+"] = require("vim.ui.clipboard.osc52").paste("+"),
-        ["*"] = require("vim.ui.clipboard.osc52").paste("*"),
-      },
-    }
-  or {
-    name = "pbcopy",
-    copy = { ["+"] = "pbcopy", ["*"] = "pbcopy" },
-    paste = { ["+"] = "pbpaste", ["*"] = "pbpaste" },
-    cache_enabled = 0,
-  }
+vim.g.clipboard = vim.env.SSH_CONNECTION and "osc52" or "pbcopy"
 vim.opt.clipboard = "unnamedplus"
 
 -- disable some default providers
