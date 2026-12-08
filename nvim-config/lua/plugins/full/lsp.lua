@@ -71,16 +71,14 @@ return {
         },
       })
 
-      -- toggle keymap is provided by Snacks.toggle.inlay_hints() (<leader>uh)
       vim.lsp.inlay_hint.enable(true)
-      -- 0.12 の code lens は既定で無効。toggle は Snacks (<leader>ul)
-      vim.lsp.codelens.enable(true)
+      -- codelensは鬱陶しいので無効化
+      vim.lsp.codelens.enable(false)
     end,
 
     -- stylua: ignore
     keys = {
       { "gk", function() vim.lsp.buf.signature_help() end, desc = "Signature Help" },
-      { "gl", function() vim.lsp.codelens.run() end, desc = "CodeLens" },
       { "<leader>cd", function() vim.diagnostic.open_float() end, desc = "Line Diagnostics" },
       { "<leader>cr", function() vim.lsp.buf.rename() end, desc = "Rename" },
     },

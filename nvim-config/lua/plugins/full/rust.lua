@@ -107,12 +107,7 @@ return {
                 offset = "hexadecimal",
               },
             },
-            lens = {
-              enable = true,
-              run = { enable = true },
-              debug = { enable = true },
-              implementations = { enable = true },
-            },
+            lens = { enable = false },
             -- clippyは重いが非常に有用。--no-depsでdependency checkをスキップして高速化
             check = {
               command = "clippy",

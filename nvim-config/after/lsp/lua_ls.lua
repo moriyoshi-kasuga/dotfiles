@@ -4,10 +4,6 @@ return {
       runtime = {
         version = "LuaJIT",
       },
-      -- nvim-lspconfig の既定で有効になっている。"N references" の表示はいらない
-      codeLens = {
-        enable = false,
-      },
       completion = {
         callSnippet = "Replace",
         showWord = "Disable",
