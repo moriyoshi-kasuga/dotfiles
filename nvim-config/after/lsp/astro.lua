@@ -1,6 +1,7 @@
--- astro-language-server has no bundled TypeScript and, under Nix, no global
--- install to discover. Hand it the SDK path exported via TSDK_PATH.
-local tsdk = vim.env.TSDK_PATH
+-- astro-language-server requires a TypeScript SDK path. Use the one bundled
+-- with astro-language-server (exported via ASTRO_TSDK_PATH) rather than the
+-- project's, which fails to load once the project moves to TypeScript 7.
+local tsdk = vim.env.ASTRO_TSDK_PATH
 
 if not tsdk or tsdk == "" then
   return {}

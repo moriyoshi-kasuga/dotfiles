@@ -12,29 +12,20 @@ local ts_inlay_hints = {
   enumMemberValues = { enabled = true },
 }
 
+-- Let vtsls see through .astro and .svelte imports from plain .ts/.js files, so
+-- e.g. `gr` on an exported symbol also finds usages inside components.
+-- The plugins ship inside astro/svelte-language-server; lang.node lays them out
+-- under VTSLS_TS_PLUGINS_PATH.
 local global_plugins = {}
-
--- Let vtsls see through .astro imports from plain .ts/.js files.
--- The plugin ships inside astro-language-server; its path is exported via ASTRO_TS_PLUGIN_PATH.
-local astro_ts_plugin = vim.env.ASTRO_TS_PLUGIN_PATH
-if astro_ts_plugin and astro_ts_plugin ~= "" then
-  table.insert(global_plugins, {
-    name = "@astrojs/ts-plugin",
-    location = astro_ts_plugin,
-    enableForWorkspaceTypeScriptVersions = true,
-  })
-end
-
--- Let vtsls see through .svelte imports from plain .ts/.js files, so e.g.
--- `gr` on an exported symbol also finds usages inside .svelte components.
--- The plugin ships inside svelte-language-server; its path is exported via SVELTE_TS_PLUGIN_PATH.
-local svelte_ts_plugin = vim.env.SVELTE_TS_PLUGIN_PATH
-if svelte_ts_plugin and svelte_ts_plugin ~= "" then
-  table.insert(global_plugins, {
-    name = "typescript-svelte-plugin",
-    location = svelte_ts_plugin,
-    enableForWorkspaceTypeScriptVersions = true,
-  })
+local ts_plugins = vim.env.VTSLS_TS_PLUGINS_PATH
+if ts_plugins and ts_plugins ~= "" then
+  for _, name in ipairs({ "@astrojs/ts-plugin", "typescript-svelte-plugin" }) do
+    table.insert(global_plugins, {
+      name = name,
+      location = ts_plugins,
+      enableForWorkspaceTypeScriptVersions = true,
+    })
+  end
 end
 
 local ts_settings = {
