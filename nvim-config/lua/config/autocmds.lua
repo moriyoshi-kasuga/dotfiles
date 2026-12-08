@@ -10,26 +10,25 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 })
 
 -- auto reload file when changed outside nvim
--- inlay hints are toggled off/on around checktime to avoid a race between the
--- async inlayHint response and the reloaded buffer content (nvim_buf_set_extmark
--- "Invalid 'col'" crash, seen with rust-analyzer)
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   group = augroup("checktime"),
   callback = function()
     if vim.o.buftype ~= "nofile" then
-      local bufnr = vim.api.nvim_get_current_buf()
-      local was_enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
-      if was_enabled then
-        vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
-      end
       vim.cmd("checktime")
-      if was_enabled then
-        vim.defer_fn(function()
-          if vim.api.nvim_buf_is_valid(bufnr) then
-            vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-          end
-        end, 30)
-      end
+    end
+  end,
+})
+
+-- nvim 0.12 では、未編集の buffer を reload すると inlay hint が消えたまま戻らない
+-- reload の前後で LSP の buffer version がどちらも0になり、hint の再描画が飛ばされるため
+-- 以前は checktime の前後で toggle し、rust-analyzer での "Invalid 'col'" の crash も避けていた
+-- 0.12.6 では crash が再現しなかったのでこの形にした。再発したら commit 5445fba の形に戻す
+vim.api.nvim_create_autocmd("FileChangedShellPost", {
+  group = augroup("inlay_hint_reload"),
+  callback = function(event)
+    if vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }) then
+      vim.lsp.inlay_hint.enable(false, { bufnr = event.buf })
+      vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
     end
   end,
 })
