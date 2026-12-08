@@ -43,6 +43,8 @@ vim.opt.expandtab = true
 
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
+-- :s の置換結果を、画面外の行も含めて分割ウィンドウでプレビューする
+vim.opt.inccommand = "split"
 vim.opt.wildmode = "longest:full,full"
 
 vim.opt.shada = "!,'50,<10,s5,h"
@@ -52,6 +54,9 @@ vim.opt.jumpoptions = "view"
 
 -- コマンドライン補完
 vim.opt.wildignorecase = true
+
+-- プロジェクトの .nvim.lua を読む。親ディレクトリも探し、初回と変更時は :trust で確認する
+vim.opt.exrc = true
 
 -- 未保存のまま :q した時にエラーで止めず確認ダイアログを出す
 vim.opt.confirm = true

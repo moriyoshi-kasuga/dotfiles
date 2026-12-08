@@ -51,7 +51,9 @@ return {
 
       -- Configure diagnostics
       vim.diagnostic.config({
-        virtual_text = true,
+        -- カーソル行だけ virtual_lines で全文を出し、ほかの行は virtual_text にする
+        virtual_text = { current_line = false },
+        virtual_lines = { current_line = true },
         severity_sort = true,
         -- signcolumn は出さず、行番号の色で severity を示す
         signs = {
@@ -71,6 +73,8 @@ return {
 
       -- toggle keymap is provided by Snacks.toggle.inlay_hints() (<leader>uh)
       vim.lsp.inlay_hint.enable(true)
+      -- 0.12 の code lens は既定で無効。toggle は Snacks (<leader>ul)
+      vim.lsp.codelens.enable(true)
     end,
 
     -- stylua: ignore

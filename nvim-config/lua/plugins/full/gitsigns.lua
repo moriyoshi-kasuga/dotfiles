@@ -1,0 +1,42 @@
+return {
+  "lewis6991/gitsigns.nvim",
+  event = { "BufReadPre", "BufNewFile" },
+  opts = {
+    signcolumn = false,
+    on_attach = function(bufnr)
+      local gs = require("gitsigns")
+      local function map(mode, lhs, rhs, desc)
+        vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+      end
+
+      map("n", "]h", function()
+        if vim.wo.diff then
+          vim.cmd.normal({ "]c", bang = true })
+        else
+          gs.nav_hunk("next")
+        end
+      end, "Next Hunk")
+      map("n", "[h", function()
+        if vim.wo.diff then
+          vim.cmd.normal({ "[c", bang = true })
+        else
+          gs.nav_hunk("prev")
+        end
+      end, "Prev Hunk")
+
+      map("n", "<leader>gp", gs.preview_hunk_inline, "Preview Hunk Inline")
+      map("n", "<leader>gk", function()
+        gs.blame_line({ full = true })
+      end, "Blame Line")
+      map("n", "<leader>gs", gs.stage_hunk, "Stage Hunk")
+      map("x", "<leader>gs", function()
+        gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+      end, "Stage Lines")
+      map("n", "<leader>gr", gs.reset_hunk, "Reset Hunk")
+      map("x", "<leader>gr", function()
+        gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+      end, "Reset Lines")
+      map({ "o", "x" }, "ih", gs.select_hunk, "Select Hunk")
+    end,
+  },
+}
