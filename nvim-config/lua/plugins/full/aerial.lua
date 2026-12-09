@@ -47,8 +47,7 @@ return {
   ---@type aerial.SetupOpts
   opts = {
     layout = {
-      -- split の数によらず、editor の右端に開く
-      default_direction = "right",
+      default_direction = "left",
       placement = "edge",
       -- 既定の min_width は 10 で、内容が短いと細くなりすぎる
       min_width = 30,

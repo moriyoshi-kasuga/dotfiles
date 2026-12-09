@@ -16,7 +16,7 @@ return {
         enabled = false,
       },
     },
-
+    scope = { enabled = true },
     terminal = {
       start_insert = true,
       auto_insert = false,

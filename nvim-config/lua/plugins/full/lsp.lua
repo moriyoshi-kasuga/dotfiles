@@ -51,9 +51,7 @@ return {
 
       -- Configure diagnostics
       vim.diagnostic.config({
-        -- カーソル行だけ virtual_lines で全文を出し、ほかの行は virtual_text にする
-        virtual_text = { current_line = false },
-        virtual_lines = { current_line = true },
+        virtual_text = true,
         severity_sort = true,
         -- signcolumn は出さず、行番号の色で severity を示す
         signs = {
@@ -72,7 +70,7 @@ return {
       })
 
       vim.lsp.inlay_hint.enable(true)
-      -- codelensは鬱陶しいので無効化
+      -- 以下はうるさいので無効化
       vim.lsp.codelens.enable(false)
     end,
 

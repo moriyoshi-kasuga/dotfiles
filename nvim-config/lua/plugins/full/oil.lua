@@ -57,6 +57,7 @@ return {
     ---@module 'oil'
     ---@type oil.SetupOpts
     opts = {
+      watch_for_changes = true,
       lsp_file_methods = {
         enabled = true,
         autosave_changes = true,

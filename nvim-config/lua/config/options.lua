@@ -13,9 +13,9 @@ vim.opt.shortmess:append("sI")
 vim.opt.laststatus = 3
 vim.opt.number = true
 vim.opt.relativenumber = true
--- 現在行も相対番号と同じく右寄せにする。色は CursorLineNr と diagnostic の numhl (lsp.lua) が付ける
+-- 現在行も相対番号と同じく右寄せにする。現在行は必ず CursorLineNr で highlight する
 vim.opt.signcolumn = "no"
-vim.o.statuscolumn = "%=%{v:virtnum ? '' : (v:relnum ? v:relnum : v:lnum)} "
+vim.o.statuscolumn = "%=%{%v:relnum ? '' : '%#CursorLineNr#'%}%{v:virtnum ? '' : (v:relnum ? v:relnum : v:lnum)} "
 vim.opt.cursorline = true
 vim.opt.virtualedit = "block"
 vim.opt.updatetime = 200

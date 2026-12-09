@@ -78,6 +78,10 @@ return {
             ["ctrl-d"] = { fn = actions.buf_del, reload = true },
           },
         },
+        oldfiles = {
+          -- v:oldfiles は起動時のままなので、この session で開いたファイルも足す
+          include_current_session = true,
+        },
         lsp = {
           prompt_postfix = "> ",
           cwd_only = false,

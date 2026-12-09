@@ -3,6 +3,7 @@ return {
   event = { "BufReadPre", "BufNewFile" },
   opts = {
     signcolumn = false,
+    numhl = true,
     on_attach = function(bufnr)
       local gs = require("gitsigns")
       local function map(mode, lhs, rhs, desc)

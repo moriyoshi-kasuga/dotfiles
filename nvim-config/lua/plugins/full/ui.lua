@@ -58,7 +58,10 @@ return {
             end,
           },
         },
-        lualine_b = { "branch", "diagnostics" },
+        lualine_b = {
+          "branch",
+          "diagnostics",
+        },
         lualine_c = {
           {
             "filename",
