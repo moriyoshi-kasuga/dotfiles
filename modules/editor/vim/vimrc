@@ -1,52 +1,107 @@
-" " highlight
-" unlet! skip_defaults_vim
-" source $VIMRUNTIME/defaults.vim
-
 " option
 set encoding=utf-8
 set fileencoding=utf-8
 set fileencodings=utf-8
-set ttyfast
 
-set tabstop=4
-set shiftwidth=0
+set tabstop=2
+set softtabstop=2
+set shiftwidth=2
+set expandtab
+set autoindent
+set smartindent
 
 set splitbelow
+set splitright
 set termwinsize=15x0
 
 set number
 set relativenumber
+set cursorline
+set scrolloff=4
+set sidescrolloff=8
+set virtualedit=block
+set termguicolors
+set list
+set listchars=tab:>\ ,trail:-,nbsp:+
+
 set hlsearch
 set ignorecase
 set smartcase
-set expandtab
-set termguicolors
+set grepprg=rg\ --vimgrep\ --smart-case
 
-set mouse=
-let g:netrw_banner=0
-let g:netrw_bufsettings = 'noma nomod relativenumber nobl nowrap ro'
-
-set noswapfile
-
+set wildmode=longest:full,full
+set wildoptions=pum,fuzzy
+set wildignorecase
 " Wildignore for performance
 set wildignore+=*/target/*,*/node_modules/*,*/.git/*,*/.cache/*,*/.vscode/*,*.swp,*.swo,*.bak,*.pyc,*.pyo,*.class,*.o,*.log
 
+set autocomplete
+set completeopt=menuone,noselect,fuzzy,popup
+set pumheight=10
+
+set diffopt+=linematch:60,algorithm:histogram
+set jumpoptions=stack
+set confirm
+set mouse=
+
+set noswapfile
+" Vim は undodir を作らないので自分で作る。末尾の // で同名ファイルの衝突を避ける
+call mkdir(expand('~/.local/state/vim/undo'), 'p')
+set undodir=~/.local/state/vim/undo//
+set undofile
+
+" SSH 越しでは OSC 52 で手元の端末のクリップボードを使う
+if !empty($SSH_CONNECTION)
+  packadd osc52
+  set clipmethod=osc52
+endif
+set clipboard=unnamed,unnamedplus
+
+let g:netrw_banner=0
+let g:netrw_bufsettings = 'noma nomod relativenumber nobl nowrap ro'
+
+" keymap
 let mapleader = "\<space>"
-nnoremap <leader>h :set nohlsearch<CR>
-nnoremap j gj
-nnoremap k gk
+
+" count があるときは論理行で動き、relativenumber とずれないようにする
+nnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+nnoremap <expr> k v:count == 0 ? 'gk' : 'k'
+xnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+xnoremap <expr> k v:count == 0 ? 'gk' : 'k'
 
 nnoremap <C-h> <C-w>h
 nnoremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
-nnoremap <leader>wv :vsplit<CR>
-nnoremap <leader>ws :split<CR>
-nnoremap <leader>wo :only<CR>
+nnoremap <leader>wv <C-w>v
+nnoremap <leader>ws <C-w>s
+nnoremap <leader>wo <C-w>o
 
+nnoremap = <Cmd>vertical resize +5<CR>
+nnoremap - <Cmd>vertical resize -5<CR>
+nnoremap + <Cmd>resize +2<CR>
+nnoremap _ <Cmd>resize -2<CR>
+
+xnoremap < <gv
+xnoremap > >gv
+
+" 空行は yank せずに消す
+nnoremap <expr> dd getline('.') =~ '^\s*$' ? '"_dd' : 'dd'
+" カーソル下の単語を検索するが、次の一致へは飛ばない
+nnoremap * <Cmd>let @/ = '\<' . expand('<cword>') . '\>' \| set hlsearch<CR>
+
+" undo の区切りを入れる
+inoremap , ,<C-g>u
+inoremap . .<C-g>u
+inoremap ; ;<C-g>u
 
 " plugin
+packadd! comment
+packadd! editorconfig
+packadd! nohlsearch
+packadd! hlyank
+packadd! matchit
 
 let g:qs_highlight_on_keys = ['f', 'F', 't', 'T']
 

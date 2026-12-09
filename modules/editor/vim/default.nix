@@ -7,11 +7,9 @@ _:
       programs.vim = {
         enable = true;
         plugins = with pkgs.vimPlugins; [
-          editorconfig-vim
           catppuccin-vim
           quick-scope
           vim-surround
-          vim-commentary
           fzf-vim
           (pkgs.vimUtils.buildVimPlugin {
             name = "better-escape";
@@ -23,10 +21,10 @@ _:
             };
           })
         ];
-        extraConfig = ''
+        # vimrc の ColorScheme autocmd を効かせるため、colorscheme は最後に読む
+        extraConfig = builtins.readFile ./vimrc + ''
           colorscheme catppuccin_${config.catppuccin.flavor}
-        ''
-        + builtins.readFile ./vimrc;
+        '';
       };
     };
 }
