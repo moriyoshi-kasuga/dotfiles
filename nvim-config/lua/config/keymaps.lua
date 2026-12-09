@@ -75,3 +75,15 @@ map("n", "=", [[<cmd>vertical resize +5<cr>]], { desc = "Increase window width" 
 map("n", "-", [[<cmd>vertical resize -5<cr>]], { desc = "Decrease window width" })
 map("n", "+", [[<cmd>horizontal resize +2<cr>]], { desc = "Increase window height" })
 map("n", "_", [[<cmd>horizontal resize -2<cr>]], { desc = "Decrease window height" })
+
+local function uuidv7()
+  local t = vim.uv.clock_gettime("realtime")
+  ---@diagnostic disable-next-line: need-check-nil
+  local ms = t.sec * 1000 + math.floor(t.nsec / 1e6)
+  local b = { vim.uv.random(10):byte(1, -1) }
+  b[1] = bit.bor(bit.band(b[1], 0x0f), 0x70) -- version 7
+  b[3] = bit.bor(bit.band(b[3], 0x3f), 0x80) -- variant 10xx
+  local hex = ("%012x"):format(ms) .. ("%02x"):rep(10):format(unpack(b))
+  return ("%s-%s-%s-%s-%s"):format(hex:sub(1, 8), hex:sub(9, 12), hex:sub(13, 16), hex:sub(17, 20), hex:sub(21))
+end
+map("i", "<C-g>i", uuidv7, { expr = true, desc = "Insert UUIDv7" })
