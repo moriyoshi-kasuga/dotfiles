@@ -29,8 +29,15 @@ return {
           },
           ["i"] = {
             function(ctx)
+              local buf = vim.api.nvim_get_current_buf()
+              vim.api.nvim_create_autocmd("CursorMoved", {
+                buffer = buf,
+                once = true,
+                callback = function()
+                  vim.cmd("normal! zt")
+                end,
+              })
               require("kiln.actions").next_expand(ctx)
-              vim.api.nvim_feedkeys("zt", "n", false)
             end,
           },
         },
