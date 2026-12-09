@@ -34,6 +34,7 @@ vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.opt.smoothscroll = true
 vim.opt.splitright = true
 vim.opt.splitbelow = true
+vim.opt.jumpoptions = "stack,view"
 
 vim.opt.smartindent = true
 vim.opt.tabstop = 2

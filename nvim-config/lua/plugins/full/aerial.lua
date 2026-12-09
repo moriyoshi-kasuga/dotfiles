@@ -70,6 +70,17 @@ return {
       -- rust-analyzer は impl を Object として返す
       rust = vim.list_extend({ "Object" }, default_kinds),
     },
+    keymaps = {
+      -- 飛んだあとに outline を閉じる。select で source window に移ってから close する
+      ["<S-CR>"] = {
+        callback = function()
+          local aerial = require("aerial")
+          aerial.select()
+          aerial.close()
+        end,
+        desc = "Jump to the symbol and close aerial",
+      },
+    },
     -- aerial の window でカーソルを動かすと、本文の該当箇所をハイライトする
     highlight_on_hover = true,
     show_guides = true,
