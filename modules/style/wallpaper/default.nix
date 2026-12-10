@@ -15,6 +15,7 @@ let
     pkgs.writeShellApplication {
       name = "wallpaper-rotate";
       runtimeInputs = [
+        pkgs.coreutils
         pkgs.fd
         pkgs.yazi
       ];
@@ -67,6 +68,9 @@ let
     in
     {
       home.packages = [ rotateScript ];
+
+      # noctalia の壁紙の一覧 (launcher の /wall など) にも同じ壁紙を出す
+      programs.noctalia.settings.wallpaper.directory = wallpapersDir config;
 
       systemd.user.timers."wallpaper" = {
         Unit.Description = "Wallpaper rotation timer";

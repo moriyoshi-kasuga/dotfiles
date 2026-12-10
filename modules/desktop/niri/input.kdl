@@ -1,10 +1,18 @@
 input {
   mod-key "Super"
 
+  // niri takes the power key by default (a logind inhibitor) and suspends,
+  // which hides services.logind HandlePowerKey (hibernate on desktop,
+  // suspend on laptop-nixos). Let logind handle it.
+  disable-power-key-handling
+
   keyboard {
     repeat-delay 200
     repeat-rate 30
     xkb {
+      // Right Alt sends Right Ctrl, which fcitx5 uses to turn the IME on
+      // (see input-method.nix). The Alt binds below use Left Alt.
+      options "ctrl:ralt_rctrl"
     }
   }
 

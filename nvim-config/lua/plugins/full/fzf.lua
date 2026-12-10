@@ -30,6 +30,13 @@ return {
             ["<c-b>"] = "preview-page-up",
           },
         },
+        actions = {
+          files = {
+            true,
+            ["alt-q"] = false,
+            ["ctrl-q"] = actions.file_sel_to_qf,
+          },
+        },
         winopts = {
           height = 0.85,
           width = 0.75,

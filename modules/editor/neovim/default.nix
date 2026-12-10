@@ -77,4 +77,9 @@ _:
       home.file.".config/nvim".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/nvim-config";
     };
+
+  # テキストは nvim (simplenvim ではなく通常の設定) で開く。端末は xdg-terminal-exec が選ぶ。
+  # 画面を持つホストはどれも dev を入れているので、nvim.desktop はある。
+  # 決めないと home-manager の vim (vim-full) が持つ gVim で開かれる
+  flake.modules.nixos.pc.xdg.mime.defaultApplications."text/plain" = [ "nvim.desktop" ];
 }

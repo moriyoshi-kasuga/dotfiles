@@ -31,8 +31,11 @@ _:
               "Hotkey" = {
                 TriggerKeys = "";
               };
+              # 右 Alt の位置のキーは niri の input.kdl (xkb の ctrl:ralt_rctrl) で右 Ctrl になる。
+              # 右 Alt のままだと niri の Alt の bind (Alt+F など) を押して離しただけで、
+              # fcitx5 が修飾キーの単独押しとみなして IME を on にしてしまう
               "Hotkey/ActivateKeys" = {
-                "0" = "Alt+Alt_R";
+                "0" = "Control+Control_R";
               };
               "Hotkey/DeactivateKeys" = {
                 "0" = "Alt+Alt_L";

@@ -64,7 +64,12 @@ in
     };
 
   flake.modules.nixos.pc =
-    { pkgs, config, ... }:
+    {
+      pkgs,
+      config,
+      lib,
+      ...
+    }:
     {
       imports = [ options ];
       fonts = {
@@ -79,7 +84,13 @@ in
             "Noto Sans CJK JP"
             "Noto Color Emoji"
           ];
-          monospace = [ config.style.fonts.monospaceFont.family ];
+          # 等幅フォントに無い字は、fontconfig の並びに任せると日本語が CJK KR の字形、
+          # 絵文字がモノクロの DejaVu になる (noctalia や zathura の UI)。wezterm は自分で fallback を持つ
+          monospace =
+            let
+              font = config.style.fonts.monospaceFont;
+            in
+            [ font.family ] ++ lib.optional (!font.cjk) "Noto Sans Mono CJK JP" ++ [ "Noto Color Emoji" ];
         };
       };
     };

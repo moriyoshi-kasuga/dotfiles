@@ -6,6 +6,15 @@ STOP_FLAG="$CACHE_DIR/stopped"
 
 mkdir -p "$CACHE_DIR"
 
+# WALLPAPER_SRC は store を指すリンク。yazi などはリンクを解決したパスを返すが、
+# store のパスを渡すと noctalia などが state に保存し、input の更新と GC で消える。
+# そのためリンク経由のパスに戻してから渡す。
+set_wallpaper() {
+  local src_real
+  src_real=$(realpath "$WALLPAPER_SRC")
+  "$SET_WALLPAPER" "${1/#"$src_real"/$WALLPAPER_SRC}"
+}
+
 case "${1:-}" in
 --stop)
   touch "$STOP_FLAG"
@@ -26,7 +35,7 @@ case "${1:-}" in
     echo "No file selected" >&2
     exit 1
   fi
-  "$SET_WALLPAPER" "$FILE"
+  set_wallpaper "$FILE"
   exit 0
   ;;
 esac
@@ -60,4 +69,4 @@ FILE="${REMAINING[$INDEX]}"
 
 echo "$FILE" >>"$CACHE_FILE"
 
-"$SET_WALLPAPER" "$FILE"
+set_wallpaper "$FILE"

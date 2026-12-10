@@ -9,7 +9,6 @@ let
     "input"
     "layout"
     "windows"
-    "layers"
     "binds"
   ];
 in
@@ -39,6 +38,9 @@ in
     let
       cfg = config.desktop.niri;
       inherit (config.catppuccin) cursors;
+      cursorSize = 24;
+      # style.palette は home-manager 側の option なので primaryUser から読む
+      palette = config.home-manager.users.${config.people.primaryUser}.style.palette;
 
       generatedConfigs = [
         {
@@ -47,6 +49,24 @@ in
           text = ''
             cursor {
               xcursor-theme "catppuccin-${cursors.flavor}-${cursors.accent}-cursors"
+              xcursor-size ${toString cursorSize}
+            }
+          '';
+        }
+        {
+          # 書かないと niri の既定の色 (浮動ウィンドウの枠はオレンジ、overview の背景はグレー) になる。
+          # 枠は windows.kdl の浮動ウィンドウにだけ付ける
+          name = "colors";
+          text = ''
+            layout {
+              border {
+                active-color "${palette.${config.catppuccin.accent}}"
+                inactive-color "${palette.surface1}"
+              }
+            }
+
+            overview {
+              backdrop-color "${palette.crust}"
             }
           '';
         }
@@ -76,6 +96,20 @@ in
           '';
 
       home = {
+        # 画像と動画の viewer。home-manager の programs で入れると、catppuccin の
+        # theme (背景色や OSD の色) が設定ファイルに書かれる
+        programs.imv.enable = true;
+        programs.mpv.enable = true;
+
+        # niri が渡す XCURSOR_THEME を読まない GTK と Chromium 系のアプリは、
+        # settings portal (dconf) と settings.ini から cursor を読む。
+        # 書かないと portal が既定の Adwaita を返すので、同じ theme と size を書かせる
+        catppuccin.cursors.enable = true;
+        home.pointerCursor = {
+          size = cursorSize;
+          gtk.enable = true;
+        };
+
         home.file = builtins.listToAttrs (
           map (path: {
             name = ".config/niri/${path}";
@@ -115,22 +149,34 @@ in
         programs.xwayland.enable = true;
         programs.dconf.enable = true;
 
+        # 画像は既定のアプリを決めないと、MimeType を持つ noctalia の
+        # 画像注釈ツール (launcher には出ない) で開かれる
+        xdg.mime.defaultApplications = lib.genAttrs [
+          "image/png"
+          "image/jpeg"
+          "image/gif"
+          "image/webp"
+          "image/bmp"
+          "image/tiff"
+          "image/svg+xml"
+          "image/avif"
+          "image/heif"
+          "image/jxl"
+        ] (_: [ "imv.desktop" ]);
+
         environment.systemPackages = with pkgs; [
-          imv
-          mpv
           xwayland-satellite
           libnotify
           brightnessctl
         ];
 
-        # programs.niri が gnome portal と niri 向けの portal 設定 (ScreenCast や
-        # Secret など) を入れるので、ここでは gtk portal と niri 以外の既定だけ足す
-        xdg.portal = {
-          enable = true;
-          xdgOpenUsePortal = true;
-          extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-          config.common.default = [ "gtk" ];
-        };
+        # FileChooser は gtk portal にする。programs.niri の既定 (useNautilus) だと
+        # gnome portal が Nautilus を開き、ファイルマネージャ (Thunar) と別物になる。
+        # false にすると programs.niri 自身が niri-portals.conf の FileChooser を gtk にする
+        # (gtk portal は programs.niri が入れる)
+        programs.niri.useNautilus = false;
+
+        xdg.portal.xdgOpenUsePortal = true;
 
         # XDG_SESSION_TYPE や XDG_CURRENT_DESKTOP は niri --session が自分で設定し、
         # greetd のセッションにだけ渡している (modules/desktop/greetd.nix)。
