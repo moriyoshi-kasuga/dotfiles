@@ -34,7 +34,7 @@ vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.opt.smoothscroll = true
 vim.opt.splitright = true
 vim.opt.splitbelow = true
-vim.opt.jumpoptions = "stack,view"
+vim.opt.jumpoptions = "stack,view,clean"
 
 vim.opt.smartindent = true
 vim.opt.tabstop = 2
@@ -51,7 +51,6 @@ vim.opt.wildmode = "longest:full,full"
 vim.opt.shada = "!,'50,<10,s5,h"
 vim.opt.undofile = true
 vim.opt.undolevels = 10000
-vim.opt.jumpoptions = "view"
 
 -- コマンドライン補完
 vim.opt.wildignorecase = true
