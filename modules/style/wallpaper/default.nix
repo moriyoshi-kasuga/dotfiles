@@ -9,6 +9,24 @@ let
     xdg.dataFile."wallpapers".source = inputs.wallpapers;
   };
 
+  # 自動の切り替えで選ばない、壁紙リポジトリ直下のフォルダ
+  excludedDirs = [
+    # 急に出ると驚く・不安になる画像を含む
+    "apocalypse"
+    "decay"
+    "dreamcore"
+    "evangelion"
+    "girl"
+    "halloween"
+    "manga"
+    "weirdcore"
+    # 壁紙に向かない画像 (favicon、小さいアイコン、ほぼ黒一色の画面など)
+    "devicons"
+    "docs"
+    "jackb"
+    "logo"
+  ];
+
   # setWallpaper は画像のパスを 1 つ受け取って壁紙にする実行ファイルで、OS ごとに用意する
   mkRotateScript =
     config: pkgs: setWallpaper:
@@ -22,6 +40,7 @@ let
       runtimeEnv = {
         WALLPAPER_SRC = wallpapersDir config;
         SET_WALLPAPER = setWallpaper;
+        WALLPAPER_EXCLUDE = builtins.concatStringsSep " " excludedDirs;
       };
       text = builtins.readFile ./wallpaper-rotate.sh;
     };

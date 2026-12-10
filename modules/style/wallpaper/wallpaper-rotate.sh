@@ -46,7 +46,13 @@ fi
 
 touch "$CACHE_FILE"
 
-mapfile -t ALL_WALLPAPERS < <(fd . -t f -e png -e jpg "$WALLPAPER_SRC")
+# WALLPAPER_EXCLUDE は空白区切りの、WALLPAPER_SRC 直下のフォルダ名
+EXCLUDE_ARGS=()
+for dir in $WALLPAPER_EXCLUDE; do
+  EXCLUDE_ARGS+=(--exclude "/$dir")
+done
+
+mapfile -t ALL_WALLPAPERS < <(fd . -t f -e png -e jpg "${EXCLUDE_ARGS[@]}" "$WALLPAPER_SRC")
 
 if [ "${#ALL_WALLPAPERS[@]}" -eq 0 ]; then
   echo "No wallpapers found" >&2
