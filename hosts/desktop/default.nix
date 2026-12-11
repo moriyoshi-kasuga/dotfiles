@@ -103,7 +103,6 @@ in
             home."lang.github-actions"
             home."lang.go"
             home."lang.haskell"
-            home."lang.jvm"
             home."lang.just"
             home."lang.lua"
             home."lang.markdown"

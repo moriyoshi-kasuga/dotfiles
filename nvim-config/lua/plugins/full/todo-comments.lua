@@ -34,7 +34,6 @@ return {
   },
   opts = {
     signs = false,
-    -- also match `TODO :` like the default highlight.pattern does
     search = {
       pattern = [[\b(KEYWORDS)\s*:]],
     },

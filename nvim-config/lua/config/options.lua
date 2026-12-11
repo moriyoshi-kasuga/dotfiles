@@ -11,6 +11,18 @@ vim.opt.mouse = ""
 vim.opt.shortmess:append("sI")
 
 vim.opt.laststatus = 3
+-- cwd からの相対パスと、記録中のマクロだけを出す
+vim.opt.statusline = "%{expand('%:~:.')}%m%r%=%{reg_recording() !=# '' ? 'Recording @' . reg_recording() : ''}"
+-- 記録の開始と終了で statusline を描き直す
+-- RecordingLeave の時点では reg_recording() がまだ値を返すので、1 拍遅らせる
+vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+  callback = function()
+    vim.schedule(function()
+      vim.cmd.redrawstatus()
+    end)
+  end,
+})
+
 vim.opt.number = true
 vim.opt.relativenumber = true
 -- 現在行も相対番号と同じく右寄せにする。現在行は必ず CursorLineNr で highlight する
@@ -82,4 +94,3 @@ vim.g.loaded_ruby_provider = 0
 -- hide cmd
 vim.opt.showcmd = false
 vim.opt.cmdheight = 0
-require("vim._core.ui2").enable()

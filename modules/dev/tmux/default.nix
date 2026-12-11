@@ -67,8 +67,6 @@ _:
         enable = true;
         tmuxKey = "m";
       };
-      # required by sesh
-      programs.fzf.tmux.enableShellIntegration = true;
 
       programs.fish.interactiveShellInit = builtins.readFile ./tmux.fish;
     };

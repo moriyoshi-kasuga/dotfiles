@@ -1,5 +1,6 @@
 local map = vim.keymap.set
 
+map("n", "<leader>q", "<cmd>restart<cr>", { desc = "Restart Neovim" })
 map("n", "<leader>n", "<cmd>enew | set ft=markdown<cr>", { desc = "New Blank Buf with md" })
 map("n", "<leader>N", "<cmd>help news<cr>", { desc = "Neovim News" })
 

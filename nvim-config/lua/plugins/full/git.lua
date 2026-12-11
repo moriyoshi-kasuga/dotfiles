@@ -46,13 +46,15 @@ return {
     keys = {
       { "g.", ":Kiln git ", desc = "Kiln git" },
       { "<C-.>", "<cmd>Kiln<cr>", desc = "Kiln Status" },
+      -- by Ctrl-;
+      { "~", "<cmd>Kiln blame<cr>", desc = "Kiln Blame" },
       { "<leader>gl", "<cmd>Kiln log<cr>", desc = "Kiln Log" },
       { "<leader>gL", "<cmd>Kiln log --all<cr>", desc = "Kiln Log (All)" },
       { "<leader>gf", "<cmd>Kiln log -- %<cr>", desc = "Kiln File History" },
       { "<leader>gb", "<cmd>Kiln branch<cr>", desc = "Kiln Branches" },
       { "<leader>gc", "<cmd>Kiln commit<cr>", desc = "Kiln Commit" },
       { "<leader>gd", "<cmd>Kiln diffsplit<cr>", desc = "Kiln Diff Split (index)" },
-      { "<leader>gD", "<cmd>Kiln diff origin/HEAD<cr>", desc = "Kiln Diff (PR)" },
+      { "<leader>gD", "<cmd>Kiln diff origin/HEAD<cr>", desc = "Kiln Diff (like PR)" },
       { "<leader>go", "<cmd>Kiln output<cr>", desc = "Kiln Output" },
     },
   },

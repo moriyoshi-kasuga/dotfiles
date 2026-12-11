@@ -3,8 +3,6 @@ return {
   cmd = "Neotest",
   dependencies = {
     "nvim-neotest/nvim-nio",
-    "nvim-lua/plenary.nvim",
-    "nvim-neotest/neotest-python",
   },
   config = function()
     -- cargo-nextest / cargo のプログレスバーは neotest の PTY 幅(120x40固定)で描画され、
@@ -26,7 +24,6 @@ return {
       },
       adapters = {
         require("rustaceanvim.neotest"),
-        require("neotest-python"),
       },
     })
   end,

@@ -38,40 +38,4 @@ return {
       end
     end,
   },
-  {
-    "nvim-lualine/lualine.nvim",
-    event = "UIEnter",
-    dependencies = {
-      "nvim-mini/mini.icons",
-    },
-    opts = {
-      extensions = { "fzf", "oil" },
-      sections = {
-        -- ref: https://github.com/nvim-lualine/lualine.nvim/issues/1355#issuecomment-2566497849
-        lualine_a = {
-          {
-            "mode",
-            -- If a macro is being recorded, show "Recording @<register>"
-            fmt = function(mode)
-              local reg = vim.fn.reg_recording()
-              return reg ~= "" and ("Recording @" .. reg) or mode
-            end,
-          },
-        },
-        lualine_b = {
-          "branch",
-          "diagnostics",
-        },
-        lualine_c = {
-          {
-            "filename",
-            path = 1, -- relative to current working directory (:cd)
-          },
-        },
-        lualine_x = { "searchcount", "filetype" },
-        lualine_y = { "progress" },
-        lualine_z = { "location" },
-      },
-    },
-  },
 }

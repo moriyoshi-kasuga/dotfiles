@@ -33,3 +33,5 @@ function tk
   set -l session (__tmux_pick_session $argv); or return
   tmux kill-session -t "=$session:"
 end
+
+alias tl 'tmux ls'
