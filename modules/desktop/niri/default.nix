@@ -96,9 +96,18 @@ in
           '';
 
       home = {
-        # 画像と動画の viewer。home-manager の programs で入れると、catppuccin の
-        # theme (背景色や OSD の色) が設定ファイルに書かれる
-        programs.imv.enable = true;
+        # 画像と動画の viewer。mpv は catppuccin/nix の theme をそのまま使う。
+        # imv の theme は catppuccin/nix だと IFD でビルドされ、Mac で flake check が通らないので、
+        # 同じ 3 色 (catppuccin/imv の imv.tera) を palette から書く
+        programs.imv = {
+          enable = true;
+          settings.options = lib.mapAttrs (_: color: lib.removePrefix "#" palette.${color}) {
+            background = "base";
+            overlay_text_color = "text";
+            overlay_background_color = "crust";
+          };
+        };
+        catppuccin.imv.enable = false;
         programs.mpv.enable = true;
 
         # niri が渡す XCURSOR_THEME を読まない GTK と Chromium 系のアプリは、
