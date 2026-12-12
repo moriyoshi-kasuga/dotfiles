@@ -40,8 +40,7 @@ let
         (writeShellScriptBin "pbpaste" ''
           ${wl-clipboard}/bin/wl-paste --no-newline
         '')
-        # 型を指定しないと wl-copy は中身から MIME を推定し、"modules/..." や "def ..." のような
-        # 文字列を application/x-ruby と判定して text/plain を提供しなくなる
+        # 型を指定しないと、wl-copy が中身から ruby などと推定して text/plain を出さない
         (writeShellScriptBin "pbcopy" ''
           ${wl-clipboard}/bin/wl-copy --type text/plain
         '')
@@ -52,7 +51,6 @@ let
     };
 in
 {
-  # GNU coreutils で、macOS でも Linux と同じオプションが使えるようにする
   flake.modules.homeManager.base =
     { pkgs, ... }:
     {

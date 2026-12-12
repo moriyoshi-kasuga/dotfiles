@@ -21,12 +21,10 @@ in
           people.flakeHost = "laptop-nixos";
           networking.hostName = "Mori-Laptop-NixOS";
 
-          # PRIME offload: the Intel iGPU drives the display and decodes video for
-          # browsers and mpv, so it needs its own VA-API driver (iHD). The nvidia
-          # module only adds the NVIDIA one.
+          # 画面と動画のデコードは Intel の iGPU がするので、その VA-API driver を入れる
           hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
 
-          # Only zram swap, so hibernation is impossible; the lid suspends by default.
+          # swap が zram だけなので hibernate できない
           services.logind.settings.Login.HandlePowerKey = "suspend";
 
           hardware.nvidia.prime = {

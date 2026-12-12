@@ -6,7 +6,7 @@ _:
     {
       programs.man = {
         package = pkgs.man-db;
-        # programs.fish が mkDefault で有効にする cache の生成は、ビルドが遅くなるので止める
+        # ビルドが遅くなる
         generateCaches = false;
       };
 

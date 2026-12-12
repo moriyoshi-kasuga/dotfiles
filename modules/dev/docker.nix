@@ -21,7 +21,6 @@ let
       dcbnc = "docker compose build --no-cache";
     };
 
-    # 上の alias で compose を作り直してログを追う
     programs.fish.interactiveShellInit = ''
       function dcr
         if test (count $argv) -eq 0
@@ -57,9 +56,7 @@ in
       users.users.${config.people.primaryUser}.extraGroups = [ "docker" ];
     };
 
-  # 画面のある host では起動時に dockerd を立ち上げず、docker.socket 経由で初回利用時に起動する。
-  # 起動が network-online.target 待ちに引きずられず、使わない日はメモリも食わない。
-  # (常時稼働のコンテナを置く server では従来どおり起動時に立ち上げる)
+  # 画面のある host では、dockerd を初回利用時に socket で起動する
   flake.modules.nixos.pc = {
     virtualisation.docker.enableOnBoot = false;
   };

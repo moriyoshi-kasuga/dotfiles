@@ -25,8 +25,7 @@ _:
         };
       };
 
-      # starship は catppuccin/nix に任せず palette を直接渡す: モジュール側は IFD を使うため、
-      # 他プラットフォームの構成を評価する nix flake check が失敗する。
+      # catppuccin/nix の module は IFD で、他の OS の flake check が通らない
       # https://github.com/catppuccin/nix/issues/392
       catppuccin.starship.enable = false;
     };

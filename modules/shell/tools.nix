@@ -5,7 +5,7 @@ _:
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
-        # use latest version
+        # 最新の bash を使う
         bash
       ];
 

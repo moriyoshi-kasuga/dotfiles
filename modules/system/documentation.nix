@@ -5,9 +5,9 @@ _:
     documentation = {
       enable = true;
       man.enable = true;
-      # programs.fish が有効にする man page の cache を作らない。man -k と apropos 以外は cache なしで動く
+      # fish が有効にする cache。ビルドが遅く、man -k と apropos 以外では使わない
       man.cache.enable = false;
-      # 全 option を評価して manual を作るので、評価が重くなる
+      # 全 option を評価するので重い
       nixos.enable = false;
       info.enable = false;
       doc.enable = false;

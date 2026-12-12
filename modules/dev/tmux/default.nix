@@ -12,8 +12,7 @@ _:
       shell = lib.getExe pkgs.fish;
       p = config.style.palette;
       accent = p.${config.catppuccin.accent};
-      # tmux 3.8 の style の既定値はテーマ色 (themeyellow など) で書かれているので、
-      # テーマ色に catppuccin の色を入れれば全体の配色が揃う
+      # style の既定値はテーマ色で書かれているので、ここだけで全体の配色が揃う
       theme = {
         black = p.crust;
         white = p.text;

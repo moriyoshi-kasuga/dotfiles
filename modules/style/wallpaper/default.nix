@@ -1,15 +1,14 @@
 { inputs, ... }:
 
 let
-  # 壁紙は store のパスではなく、input を指すリンク (~/.local/share/wallpapers) から渡す。
-  # 渡したパスは noctalia などが state に保存するので、store のパスだと input の更新と GC で消える。
+  # store のパスを渡すと noctalia が state に保存し、GC で消える。リンク経由で渡す
   wallpapersDir = config: "${config.xdg.dataHome}/wallpapers";
 
   commonHome = {
     xdg.dataFile."wallpapers".source = inputs.wallpapers;
   };
 
-  # 自動の切り替えで選ばない、壁紙リポジトリ直下のフォルダ
+  # 自動の切り替えで選ばないフォルダ
   excludedDirs = [
     # 急に出ると驚く・不安になる画像を含む
     "apocalypse"
@@ -27,7 +26,6 @@ let
     "logo"
   ];
 
-  # setWallpaper は画像のパスを 1 つ受け取って壁紙にする実行ファイルで、OS ごとに用意する
   mkRotateScript =
     config: pkgs: setWallpaper:
     pkgs.writeShellApplication {
@@ -75,7 +73,6 @@ let
       };
     };
 
-  # 壁紙の表示は noctalia (desktop/noctalia.nix、同じ nixos.pc) に任せる
   linuxHome =
     { config, pkgs, ... }:
     let
@@ -88,7 +85,6 @@ let
     {
       home.packages = [ rotateScript ];
 
-      # noctalia の壁紙の一覧 (launcher の /wall など) にも同じ壁紙を出す
       programs.noctalia.settings.wallpaper.directory = wallpapersDir config;
 
       systemd.user.timers."wallpaper" = {

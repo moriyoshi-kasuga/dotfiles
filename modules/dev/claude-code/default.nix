@@ -9,8 +9,7 @@ let
       notify = "${config.home.profileDirectory}/bin/notify";
     in
     {
-      # diffSidebarOpen はグローバル設定 (~/.claude.json) でのみ読まれ、
-      # settings.json や cc-plugin-diff の無効化では右側の diff パネルの自動表示を止められない。
+      # diffSidebarOpen は ~/.claude.json でしか読まれない
       home.activation.claudeCodeGlobalConfig = config.lib.dag.entryAfter [ "writeBoundary" ] ''
         file="$HOME/.claude.json"
         if [ -f "$file" ]; then
@@ -22,7 +21,7 @@ let
         fi
       '';
 
-      # Claude Code は PDF をページの画像にして読むのに pdftoppm を使う
+      # PDF を読むのに pdftoppm を使う
       home.packages = [ pkgs.poppler-utils ];
 
       programs.claude-code = {
@@ -144,8 +143,7 @@ let
                 ];
               }
             ];
-            # background の subagent や workflow が完了するとメインが起こされて Stop が再発火するため、
-            # それらがまだ残っている途中経過の Stop では通知しない。
+            # background の subagent が残っている途中の Stop では通知しない
             Stop = [
               {
                 hooks = [
@@ -159,12 +157,6 @@ let
           };
           tui = "fullscreen";
           bindings = [
-            # {
-            #   context = "Chat";
-            #   bindings = {
-            #     "ctrl+j" = null;
-            #   };
-            # }
             {
               context = "Scroll";
               bindings = {

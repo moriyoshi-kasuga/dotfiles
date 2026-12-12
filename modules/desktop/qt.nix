@@ -11,10 +11,7 @@ let
     let
       c = config.style.palette;
 
-      # adw-gtk3 (GTK3) と libadwaita (GTK4) の色は既定だと Adwaita のグレーと
-      # GNOME の青で、Kvantum (Qt) の Catppuccin とずれる。どちらも同じ名前付きの色を
-      # 読むので、palette から上書きする。dconf の accent-color は名前付きの色しか
-      # 選べず、accent を表せない
+      # GTK の色を Kvantum の Catppuccin に揃える。dconf の accent-color では accent を表せない
       gtkColors = {
         accent_color = c.${config.catppuccin.accent};
         accent_bg_color = c.${config.catppuccin.accent};
@@ -52,7 +49,6 @@ let
         lib.mapAttrsToList (name: color: "@define-color ${name} ${color};\n") gtkColors
       );
 
-      # icon theme は catppuccin の gtk icon module が gtk.iconTheme に入れたもの (Papirus) を使う
       qtctSettings = {
         Appearance = {
           style = "kvantum";
@@ -75,7 +71,6 @@ let
         qt6ctSettings = qtctSettings;
       };
 
-      # dconf の gtk-theme / icon-theme / color-scheme は home-manager の gtk module が書く
       gtk = {
         enable = true;
         colorScheme = "dark";

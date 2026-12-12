@@ -30,7 +30,7 @@ in
           people.flakeHost = "desktop";
           networking.hostName = "Mori-NixOS";
 
-          # Hibernate to the swap partition from the hardware configuration.
+          # hardware configuration の swap に hibernate する
           boot.resumeDevice = (lib.head config.swapDevices).device;
           services.logind.settings.Login.HandlePowerKey = "hibernate";
 
@@ -38,57 +38,40 @@ in
           boot.kernelPackages = pkgs.linuxPackages_latest;
 
           boot.kernelParams = [
-            # Ryzen 9700X: AMD P-State EPP (hardware-guided frequency scaling)
             "amd_pstate=active"
-            # Avoid deep PCIe ASPM states, which cause link drops/stalls on the
-            # onboard RTL8125B (r8169) NIC.
+            # 深い ASPM でオンボード NIC (RTL8125B) のリンクが落ちる
             "pcie_aspm.policy=performance"
-            # This Zen 5 chip's bus-lock detection fires constantly under
-            # Chrome/Proton (tens of thousands of trapped+throttled
-            # instructions per minute per journalctl), tanking their
-            # performance for a mitigation that mainly matters on
-            # multi-tenant hosts, not a single-user desktop.
+            # Chrome や Proton で split lock の検出が頻発して遅くなる。共有ホストでないので不要
             "split_lock_detect=off"
           ];
 
-          # 既定 (max-jobs = CPU 数, cores = 0 は全コア) だと 16 並列 x 16 スレッドまで膨らみ、
-          # メモリを使い切ってデスクトップごと固まる
+          # 既定だと 16 並列 x 16 スレッドまで膨らみ、メモリを使い切って固まる
           nix.settings = {
             max-jobs = 4;
             cores = 8;
           };
 
-          # 同じデバイス上のサブボリュームは 1 回の scrub でまとめて検査される
+          # サブボリュームは同じデバイスなので / だけでよい
           services.btrfs.autoScrub = {
             enable = true;
             fileSystems = [ "/" ];
           };
 
-          # btrfs は discard=async で解放した領域を随時 TRIM するので、週 1 回の fstrim は
-          # 空き領域全体 (1 TiB 超) を毎回 TRIM し直すだけで 5 から 11 分かかる
+          # discard=async で随時 TRIM している。fstrim は空き領域全体をやり直すだけで 5 から 11 分かかる
           services.fstrim.enable = false;
 
-          # The MT7922's Bluetooth half sits on USB via btusb, which
-          # autosuspends it when idle. Power saving is irrelevant on a desktop,
-          # so keep it awake to rule it out when audio misbehaves. It caused
-          # neither known symptom: the "ACL packet for unknown connection
-          # handle 3837" kernel errors come from the MT7922 firmware (often
-          # exactly 60s apart while a device is connected), and the earbud
-          # dropouts were a weak link until the board's Wi-Fi antennas, which
-          # Bluetooth shares, were attached.
+          # デスクトップでは省電力が要らないので、音の不調の原因から外すため Bluetooth の autosuspend を止める
           boot.extraModprobeConfig = ''
             options btusb enable_autosuspend=0
           '';
 
-          # The USB condenser mic is the input here, so the earbuds should stay
-          # on A2DP. By default WirePlumber flips them to the low-quality HFP
-          # profile whenever any app opens their mic, and Proton games open a
-          # test stream on every capture device at startup.
+          # 入力は USB マイクなので、イヤホンは A2DP のままにする。
+          # 既定だとアプリがマイクを開くたびに HFP に切り替わり、Proton のゲームは起動時に全マイクを開く
           services.pipewire.wireplumber.extraConfig."51-bluetooth-no-autoswitch"."wireplumber.settings" = {
             "bluetooth.autoswitch-to-headset-profile" = false;
           };
 
-          # Monitors and the iGPU guard; included after the shared niri config.
+          # モニターと iGPU の設定。共通の niri 設定の後に読まれる
           desktop.niri.extraConfig = builtins.readFile ./niri.kdl;
 
           style.fonts.monospace = "monaspace-neon";

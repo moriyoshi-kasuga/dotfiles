@@ -17,7 +17,7 @@ _:
         nixfmt
       ];
 
-      # nixd の option 補完に、この host の設定を使わせる。式は after/lsp/nixd.lua で組み立てる
+      # nixd の option 補完にこの host の設定を使う (after/lsp/nixd.lua)
       programs.neovim.extraWrapperArgs = [
         "--set"
         "NIXD_FLAKE"

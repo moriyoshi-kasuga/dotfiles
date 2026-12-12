@@ -6,11 +6,7 @@ _:
     {
       catppuccin.fcitx5.enable = true;
 
-      # XMODIFIERS is not set here: its "@im=fcitx" value makes pam_env warn
-      # on every login/sudo ("Expandable variables must be wrapped in {}")
-      # since environment.sessionVariables is also exported through
-      # /etc/pam/environment. The fcitx5 module already puts it in
-      # environment.variables, which niri-session imports into systemd --user.
+      # XMODIFIERS は pam_env が警告するので書かない。fcitx5 の module が environment.variables に入れる
       environment.sessionVariables = {
         QT_IM_MODULE = "fcitx";
         QT_IM_MODULES = "fcitx";
@@ -31,9 +27,7 @@ _:
               "Hotkey" = {
                 TriggerKeys = "";
               };
-              # 右 Alt の位置のキーは niri の input.kdl (xkb の ctrl:ralt_rctrl) で右 Ctrl になる。
-              # 右 Alt のままだと niri の Alt の bind (Alt+F など) を押して離しただけで、
-              # fcitx5 が修飾キーの単独押しとみなして IME を on にしてしまう
+              # 右 Alt は niri で右 Ctrl にしている。Alt のままだと Alt の bind を離しただけで IME が on になる
               "Hotkey/ActivateKeys" = {
                 "0" = "Control+Control_R";
               };

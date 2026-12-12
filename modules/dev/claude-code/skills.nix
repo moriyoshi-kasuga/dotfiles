@@ -6,9 +6,7 @@ let
     let
       fromDir = dir: map (rel: lib.nameValuePair (baseNameOf rel) "${dir}/${rel}");
 
-      # mattpocock-skills is installed as plain skills rather than as a plugin:
-      # its skills call each other by unprefixed name (e.g. "codebase-design"),
-      # which a plugin would namespace as "mattpocock-skills:codebase-design".
+      # skill 同士が接頭辞なしの名前で呼び合うので、plugin ではなく skill として入れる
       skills =
         fromDir "${inputs.mattpocock-skills}/skills" [
           "productivity/grilling"

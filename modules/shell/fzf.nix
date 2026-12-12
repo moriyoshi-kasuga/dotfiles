@@ -25,7 +25,7 @@ _:
         };
 
         defaultCommand = "${fd} --type f";
-        # 色の土台は catppuccin/nix の FZF_DEFAULT_OPTS_FILE で、ここの指定はその後に読まれて上書きする
+        # catppuccin/nix の FZF_DEFAULT_OPTS_FILE の後に読まれて上書きする
         defaultOptions = [
           "--bind=ctrl-/:toggle-preview"
         ];

@@ -72,10 +72,10 @@ for i = 1, 9 do
   map("n", "<C-g>" .. i, "<cmd>tabnext " .. i .. "<cr>", { desc = "Go to Tab " .. i })
 end
 
-map("n", "=", [[<cmd>vertical resize +5<cr>]], { desc = "Increase window width" })
-map("n", "-", [[<cmd>vertical resize -5<cr>]], { desc = "Decrease window width" })
-map("n", "+", [[<cmd>horizontal resize +2<cr>]], { desc = "Increase window height" })
-map("n", "_", [[<cmd>horizontal resize -2<cr>]], { desc = "Decrease window height" })
+map("n", "<C-w><C-h>", [[<cmd>vertical resize +5<cr>]], { desc = "Increase window width" })
+map("n", "<C-w><C-l>", [[<cmd>vertical resize -5<cr>]], { desc = "Decrease window width" })
+map("n", "<C-w><C-k>", [[<cmd>horizontal resize +2<cr>]], { desc = "Increase window height" })
+map("n", "<C-w><C-j>", [[<cmd>horizontal resize -2<cr>]], { desc = "Decrease window height" })
 
 local function uuidv7()
   local t = vim.uv.clock_gettime("realtime")

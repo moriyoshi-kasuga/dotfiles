@@ -11,8 +11,7 @@ _:
 
       programs.uv = {
         enable = true;
-        # Nix の python を元にした venv は、nixpkgs の python がマイナー更新されると壊れる。
-        # プロジェクトの python は uv 管理のものだけを使う
+        # Nix の python で作った venv は nixpkgs の更新で壊れる
         settings.python-preference = "only-managed";
       };
 

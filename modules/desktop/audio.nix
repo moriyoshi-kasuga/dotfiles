@@ -1,8 +1,7 @@
 _:
 
 let
-  # pipewire.service の後に起動し、pipewire の再起動に追従して、
-  # 停止時も pipewire より先に終わる (spawn-at-startup だとシャットダウンの度に ABRT していた)
+  # spawn-at-startup だとシャットダウンのたびに ABRT するので、pipewire に従う service にする
   easyeffects =
     {
       config,
@@ -18,15 +17,12 @@ let
       services.easyeffects = {
         enable = true;
 
-        # 出力の処理は使わない。既定 (true) だと、空の出力チェーンでも全アプリの音が
-        # easyeffects の仮想 sink を経由する
+        # 既定だと、空の出力チェーンでも全アプリの音が仮想 sink を経由する
         settings.EffectsPipelines.processAllOutputs = false;
 
-        # 入力 (USB マイク) にだけ処理をかける。マイクは既定の入力デバイスに追従させる
-        # (StreamInputs.useDefaultInputDevice の既定は true)
         preset.input = micPreset;
         extraPresets.${micPreset}.input = {
-          # 読み込みには blocklist と plugins_order が要る。各 plugin の書かないキーは既定値になる
+          # blocklist と plugins_order が無いと読み込まれない
           blocklist = [ ];
           plugins_order = [
             "rnnoise#0"
@@ -37,9 +33,7 @@ let
         };
       };
 
-      # 既定の ExecStop (`easyeffects --quit`) は、ログアウトで niri が先に終わると
-      # Wayland につなげずに abort して core dump を残す。本体がすでに終わっていれば
-      # 何もせず、生きていれば画面を使わない Qt の platform で終了を伝える
+      # 既定の ExecStop は、ログアウトで niri が先に終わると Wayland につなげず abort する
       systemd.user.services.easyeffects.Service.ExecStop = lib.mkForce (
         pkgs.writeShellScript "easyeffects-stop" ''
           [ -n "''${MAINPID:-}" ] || exit 0
@@ -62,8 +56,7 @@ in
         alsa.enable = true;
         alsa.support32Bit = true;
         pulse.enable = true;
-        # X11 の bell を鳴らす module は niri-session が取り込んだ DISPLAY で Xwayland
-        # (xwayland-satellite) につなぎ、Xwayland が終わると pipewire ごと abort する
+        # Xwayland が終わると pipewire ごと abort する
         extraConfig.pipewire."10-no-x11-bell"."context.properties"."module.x11.bell" = false;
       };
 
@@ -71,8 +64,7 @@ in
 
       environment.systemPackages = with pkgs; [
         alsa-utils
-        # pulseaudio パッケージを丸ごと入れると、pipewire-pulse が落ちたときに
-        # libpulse が本物の pulseaudio デーモンを autospawn しうるので pactl だけ入れる
+        # pulseaudio を丸ごと入れると、pipewire-pulse が落ちたときに本物のデーモンが autospawn しうる
         (runCommand "pactl" { } ''
           mkdir -p $out/bin
           ln -s ${pulseaudio}/bin/pactl $out/bin/pactl

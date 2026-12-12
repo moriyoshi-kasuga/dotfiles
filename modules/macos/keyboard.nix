@@ -1,11 +1,8 @@
 _:
 
 let
-  # Caps Lock を Ctrl にし、Ctrl+, で `、Ctrl+; で ~ を送る。
-  # NixOS では modules/desktop/keyboard.nix の keyd で同じ配置にしている。
-  # Karabiner は物理キーボードを奪うので、hidutil やシステム設定の修飾キーの変更は
-  # 効かなくなる。Caps の変換も Karabiner の simple_modifications でする。
-  # simple_modifications は complex_modifications より先に適用されるので、Caps+, も ` になる
+  # NixOS の desktop/keyboard.nix と同じ配置。
+  # Karabiner がキーボードを奪うと OS 側の修飾キーの変更が効かないので、Caps も Karabiner で変える
   karabiner = {
     profiles = [
       {
@@ -51,8 +48,7 @@ let
   };
 
   home = {
-    # Karabiner が GUI の変更を書き戻せない read-only の symlink になる。
-    # 設定は Nix でだけ変える
+    # read-only なので GUI からは変えられない
     xdg.configFile."karabiner/karabiner.json".text = builtins.toJSON karabiner;
   };
 in

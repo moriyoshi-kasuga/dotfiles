@@ -8,10 +8,9 @@ _:
         fish_add_path -g ~/.cargo/bin
       '';
 
-      # CARGO_INCREMENTAL stays unset: kache's adaptive incremental mode gives
-      # crates under edit incremental state, and CARGO_INCREMENTAL=0 disables it.
-      # mold is a fallback: `cargo build --config 'target."cfg(target_os = \"linux\")".rustflags=["-C","link-arg=-fuse-ld=mold"]'`
-      # if wild fails to link a specific crate.
+      # CARGO_INCREMENTAL=0 にすると kache の incremental が効かなくなる。
+      # wild で link できない crate は mold に切り替える:
+      # cargo build --config 'target."cfg(target_os = \"linux\")".rustflags=["-C","link-arg=-fuse-ld=mold"]'
       home.file.".cargo/config.toml".text = ''
         [build]
         rustc-wrapper = "kache"

@@ -4,9 +4,7 @@ _:
   flake.modules.nixos.pc = {
     hardware.bluetooth = {
       enable = true;
-      # `Enable` was removed from bluez's [General] section (those
-      # profiles are on by default now); setting it just spams
-      # "Unknown key Enable for group General" on every boot.
+      # Enable は bluez から消えたキーで、書くと起動のたびに警告が出る
       settings.General = {
         Experimental = true;
       };

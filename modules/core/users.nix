@@ -1,8 +1,6 @@
 { lib, ... }:
 
 let
-  # nixos/darwin 共通: primaryUser と、その home-manager 設定、flakeHost (nh が使う flake 上の host 名) を受け取るオプション。
-  # home.username / home.homeDirectory は home-manager が users.users.<u> から自動で設定する。
   mkUserModule =
     extra:
     { config, lib, ... }:
@@ -60,8 +58,7 @@ in
   flake.modules.darwin.core = mkUserModule (username: {
     system.primaryUser = username;
 
-    # nix-darwin は knownUsers にいる user にだけ shell を反映する。
-    # uid が実際と違うと warning を出してその user を飛ばすだけなので、違う Mac は host で上書きする。
+    # knownUsers にいないと shell が反映されない。uid が違う Mac は host で上書きする
     users.knownUsers = [ username ];
     users.users.${username} = {
       home = "/Users/${username}";

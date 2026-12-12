@@ -6,13 +6,12 @@ let
     autoEnable = true;
     flavor = "macchiato";
     accent = "sapphire";
-    # palette を derivation ではなく flake input から読ませて IFD を避ける (tty など)
+    # IFD を避けるため flake input から読ませる
     # https://github.com/catppuccin/nix/issues/392
     sources.palette = inputs.catppuccin-palette.outPath;
   };
 in
 {
-  # catppuccin/nix のテーマを使わずに色を組み立てる module (fzf, starship) は style.palette から読む
   flake.modules.homeManager.base =
     { config, lib, ... }:
     let

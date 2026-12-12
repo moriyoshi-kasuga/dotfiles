@@ -8,15 +8,12 @@ _:
     };
 
     system.defaults = {
-      # OmniWM の 3 本指スワイプ (横で column、縦でワークスペース) と同時に
-      # macOS のフルスクリーンアプリ切り替えと Mission Control が動かないようにする
+      # OmniWM の 3 本指スワイプと macOS のジェスチャーをぶつけない
       trackpad = {
         TrackpadThreeFingerHorizSwipeGesture = 0;
         TrackpadThreeFingerVertSwipeGesture = 0;
       };
 
-      # macOS 側のアニメーションもできるだけ止める。
-      # Reduce Motion は Space 切り替えなどをフェードに変え、OmniWM のアニメーションも止める
       universalaccess.reduceMotion = true;
       NSGlobalDomain = {
         NSAutomaticWindowAnimationsEnabled = false;

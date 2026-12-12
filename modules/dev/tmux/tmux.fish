@@ -1,5 +1,4 @@
-# sesh connect は tmux の外なら attach、中なら switch-client を選ぶ
-# tmux は `.` 以降をペイン指定として読むので、ターゲットは末尾に `:` を付けてセッション名に限定する
+# tmux は `.` 以降をペイン指定として読むので、末尾に `:` を付けてセッション名に限定する
 function tn
   set -l name (string join " " $argv)
   if test -z "$name"

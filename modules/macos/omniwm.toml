@@ -1,11 +1,4 @@
-# OmniWM v0.7.6 (schemaVersion 4) の設定。
-# modules/desktop/niri の挙動にできるだけ寄せている。
-#
-# スキーマは厳格で、必須キーが 1 つでも欠けるとファイル全体が無視される。
-# hotkeys に書かなかった action は Unassigned になる。
-# ワークスペースは niri のように縦に積む。設定に書くのは各モニターの起点だけで、
-# Cmd+Ctrl+U でウィンドウ (column) を下へ送ると、下にワークスペースがなければ
-# 番号付きのワークスペースが動的に作られ、空になると自動で消える。
+# niri の挙動に寄せた設定。必須キーが 1 つでも欠けるとファイル全体が無視される
 
 schemaVersion = 4
 monitorBarOverrides = []
@@ -121,7 +114,6 @@ autoHideHideDelayMilliseconds = 0.0
 autoHideRevealDelayMilliseconds = 0.0
 backgroundOpacity = 0.1
 deduplicateAppIcons = false
-# 画面上部中央のワークスペース bar は出さない
 enabled = false
 excludedBundleIDs = []
 height = 24.0
@@ -430,8 +422,7 @@ id = "552FB77D-BF0E-4737-90A6-B5BC6986C579"
 minHeight = 320.0
 minWidth = 660.0
 
-# 各モニターの起点だけを置く。2 以降は下へ送ったときに動的に作られる
-# id (UUID) は必須で、欠けるとファイル全体が無視される
+# 各モニターの起点だけを置く。2 以降は動的に作られる
 [[workspaces]]
 id = "D3B72B6E-6620-4879-9978-CF9C2C5C8E2B"
 layoutType = "niri"

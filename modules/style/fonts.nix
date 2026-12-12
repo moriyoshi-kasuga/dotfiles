@@ -1,9 +1,8 @@
 _:
 
 let
-  # style.fonts.monospace で選べるフォント。package は pkgs を受け取る関数にして、
-  # option の型 (enum) が pkgs に依存しないようにする。
-  # cjk は日本語の字形を含むか: 含まないフォントは端末で Noto CJK に fallback させる。
+  # package を関数にして、option の型が pkgs に依存しないようにする。
+  # cjk = false のフォントは端末で Noto CJK に fallback させる
   monospaceFonts = {
     maple = {
       family = "Maple Mono Normal NL NF";
@@ -36,7 +35,6 @@ let
       noto-fonts-color-emoji
     ]);
 
-  # home 側 (wezterm, noctalia) は osConfig.style.fonts.* から読む
   options =
     { lib, config, ... }:
     {
@@ -84,8 +82,7 @@ in
             "Noto Sans CJK JP"
             "Noto Color Emoji"
           ];
-          # 等幅フォントに無い字は、fontconfig の並びに任せると日本語が CJK KR の字形、
-          # 絵文字がモノクロの DejaVu になる (noctalia や zathura の UI)。wezterm は自分で fallback を持つ
+          # 任せると日本語が KR の字形、絵文字がモノクロになる
           monospace =
             let
               font = config.style.fonts.monospaceFont;

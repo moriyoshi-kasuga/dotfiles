@@ -1,8 +1,7 @@
 { config, lib, ... }:
 
 let
-  # nixos/darwin 共通。古い世代の掃除は nix.gc ではなく nh clean に任せる。
-  # --keep を付けて、しばらく rebuild しなかったマシンでもロールバック先を残す。
+  # --keep で、しばらく rebuild しなかったマシンでもロールバック先を残す
   common =
     { config, ... }:
     {
@@ -19,7 +18,7 @@ let
     };
 in
 {
-  # nh は people.flakeHost の名前で設定を選ぶので、設定の名前とずれた host は別の host を build する
+  # nh は people.flakeHost で設定を選ぶので、設定の名前とずれると別の host を build する
   perSystem =
     { pkgs, ... }:
     let

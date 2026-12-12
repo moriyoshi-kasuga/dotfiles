@@ -6,9 +6,7 @@ STOP_FLAG="$CACHE_DIR/stopped"
 
 mkdir -p "$CACHE_DIR"
 
-# WALLPAPER_SRC は store を指すリンク。yazi などはリンクを解決したパスを返すが、
-# store のパスを渡すと noctalia などが state に保存し、input の更新と GC で消える。
-# そのためリンク経由のパスに戻してから渡す。
+# 解決済みの store のパスは GC で消えるので、リンク経由のパスに戻して渡す
 set_wallpaper() {
   local src_real
   src_real=$(realpath "$WALLPAPER_SRC")

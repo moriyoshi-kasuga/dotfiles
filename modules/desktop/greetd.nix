@@ -20,25 +20,19 @@ _:
             (lib.getExe pkgs.tuigreet)
             "--time"
             "--remember"
-            # The default `shutdown` needs root and fails as the greeter user;
-            # logind allows it for the active local session via polkit.
+            # 既定の shutdown は root が要り、greeter のユーザーでは失敗する
             "--power-shutdown"
             "${systemctl} poweroff"
             "--power-reboot"
             "${systemctl} reboot"
-            # greetd puts these into PAM before open_session, so logind also
-            # records the session as wayland. Setting them globally via
-            # environment.sessionVariables would leak into ssh/tty sessions.
+            # environment.sessionVariables に書くと ssh や tty のセッションにも付く
             "--env"
             "XDG_SESSION_TYPE=wayland"
             "--env"
             "XDG_SESSION_DESKTOP=niri"
             "--env"
             "XDG_CURRENT_DESKTOP=niri"
-            # niri-session runs `systemctl --user import-environment` without
-            # arguments, which prints a yellow deprecation warning on the tty
-            # right after login. Send the session's output to the journal
-            # instead (`journalctl -t niri-session`).
+            # niri-session の警告が tty に出るので journal に送る (journalctl -t niri-session)
             "--cmd"
             "${config.systemd.package}/bin/systemd-cat -t niri-session --stderr-priority=warning ${config.programs.niri.package}/bin/niri-session"
           ];
@@ -46,10 +40,7 @@ _:
         };
       };
 
-      # Without this, gnome-keyring never receives the login password
-      # from PAM, so it can't auto-unlock at login ("gkr-pam: unable to
-      # locate daemon control file") and ends up spawning a second,
-      # unusable daemon instance in the session.
+      # 無いとログイン時に keyring が解錠されない
       security.pam.services.greetd.enableGnomeKeyring = true;
     };
 }

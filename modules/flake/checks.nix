@@ -31,8 +31,7 @@
             touch "$out"
           '';
 
-      # Evaluation is pure, so every configuration can be evaluated on any
-      # system. This lets Linux CI catch broken darwin configurations too.
+      # 評価は system に依らないので、Linux の CI で darwin も評価できる
       allConfigs = config.flake.nixosConfigurations // config.flake.darwinConfigurations;
     in
     {
@@ -41,16 +40,14 @@
       checks = {
         statix = mkLint "statix" "statix check .";
         deadnix = mkLint "deadnix" "deadnix --fail flake.nix modules hosts";
-        # treefmt rewrites files before reporting changes, so run it on a writable copy.
+        # treefmt はファイルを書き換えるので、書き込めるコピーで動かす
         treefmt = mkLint "treefmt" ''
           cp -r "$src" "$TMPDIR/src"
           chmod -R u+w "$TMPDIR/src"
           treefmt --fail-on-change --no-cache --walk filesystem --tree-root "$TMPDIR/src"
         '';
-        # indent は .editorconfig から読む
         stylua = mkLint "stylua" "stylua --check nvim-config modules";
-        # modules/ の .sh は writeShellApplication が bash で実行する。build 時の shellcheck は
-        # eval-configs では走らないので、ここで見る。
+        # writeShellApplication の shellcheck は eval-configs では走らない
         shellcheck = mkLint "shellcheck" ''
           shellcheck --shell=bash init.sh
           find modules -name '*.sh' -exec shellcheck --shell=bash {} +

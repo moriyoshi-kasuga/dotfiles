@@ -49,8 +49,7 @@
 
   outputs =
     inputs:
-    # `modules` is only consumed internally via `config.flake.modules`, and
-    # `nix flake check` warns about it as an unknown output, so drop it here.
+    # modules は内部でしか使わず、flake check が未知の output と警告するので外す
     removeAttrs (inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "x86_64-linux"

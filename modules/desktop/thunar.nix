@@ -1,8 +1,7 @@
 _:
 
 let
-  # 既定の「ここでターミナルを開く」は exo-open (xfce の helper) で端末を選ぶが、
-  # exo は入っていないので何も起きない。wezterm を直接開く
+  # 既定の「ここでターミナルを開く」は exo が無いと何も起きない
   home = {
     xdg.configFile."Thunar/uca.xml".text = ''
       <?xml version="1.0" encoding="UTF-8"?>
@@ -38,8 +37,7 @@ in
       services.gvfs.enable = true;
       services.tumbler.enable = true;
 
-      # thunar-archive-plugin は展開や圧縮を外部のアーカイブマネージャに任せる。
-      # xarchiver は zip や 7z などの CLI を自分の PATH に持つ
+      # thunar-archive-plugin が展開と圧縮に使う
       environment.systemPackages = [ pkgs.xarchiver ];
 
       xdg.mime.defaultApplications = {

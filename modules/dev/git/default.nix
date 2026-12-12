@@ -42,8 +42,7 @@ _:
           tag.sort = "version:refname";
         };
 
-        # user.name / email などマシンごとの設定はリポジトリに入れず、このファイルに書く。
-        # ファイルが無ければ git は読み飛ばす。
+        # user.name などマシンごとの設定 (README の Setup)
         includes = [ { path = "~/.config/git/local"; } ];
       };
 

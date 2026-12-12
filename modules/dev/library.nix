@@ -108,9 +108,7 @@ in
         # pkg-config は PKG_CONFIG_PATH を読むツールなので、ライブラリとしては見せない
         home.packages = libs ++ [ pkgs.pkg-config ];
         shell.interactiveVariables = rec {
-          # 存在しないディレクトリは pkg-config が無視する。評価中に pathExists で
-          # 確かめると各ライブラリの dev 出力のビルドが必要になる (IFD)。
-          # zlib のように .pc を share/pkgconfig に置くものもあるので、両方を並べる。
+          # pathExists で絞ると IFD になるので、無いかもしれないディレクトリも並べる
           PKG_CONFIG_PATH = lib.concatStringsSep ":" [
             (lib.makeSearchPathOutput "dev" "lib/pkgconfig" libs)
             (lib.makeSearchPathOutput "dev" "share/pkgconfig" libs)
@@ -121,7 +119,6 @@ in
       };
     };
 
-  # nix-ld と対話シェルの LD_LIBRARY_PATH には同じライブラリを入れる。画面のある host にだけ GUI 向けのものを足す
   flake.modules.nixos.dev =
     {
       config,

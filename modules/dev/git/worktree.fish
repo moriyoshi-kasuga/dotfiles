@@ -1,4 +1,4 @@
-# Git worktree helper
+# git worktree の helper
 
 function __ja_worktree_entries --description "Print '<path>\t<branch>' per worktree, base first (branch empty if detached)"
   git worktree list --porcelain 2>/dev/null | awk '
@@ -44,8 +44,7 @@ function __ja_branch_at --description "Print the branch checked out in the workt
 end
 
 function __ja_resolve_worktree --description "Path for <branch>: its actual worktree, else the conventional base@<name>"
-  # The branch may have been renamed after the worktree was created, so the
-  # conventional path is only a fallback (e.g. for detached worktrees).
+  # worktree を作った後に branch が rename されうるので、決まった path は fallback
   __ja_find_worktree $argv[1]; or __ja_worktree_path $argv[1]
 end
 
@@ -71,7 +70,7 @@ function __ja_check_branch_name
 end
 
 function __ja_check_free_path
-  # '/' is flattened to '-', so e.g. feat/a and feat-a share a path.
+  # '/' は '-' になるので、feat/a と feat-a は同じ path になる
   if test -e "$argv[1]"
     echo "Error: '$argv[1]' already exists" >&2
     return 1
@@ -121,22 +120,19 @@ function __ja_default_branch --description "Best-effort guess of the repo's defa
 end
 
 function __ja_parent_branch
-  # Finds the local branch whose tip is the nearest ancestor of the current
-  # branch, i.e. the branch `current` was most recently forked from.
+  # current の直近の分岐元の local branch を探す
   set -l current (git branch --show-current)
   if test -z "$current"
     return 1
   end
 
-  # Branches checked out in other worktrees are skipped: extract could not
-  # check them out anyway.
+  # 他の worktree で checkout 中の branch は extract できないので除く
   set -l candidates (git for-each-ref --merged="$current" --format='%(refname:short)%09%(worktreepath)' refs/heads/ | string replace -rf '\t$' '')
   if test (count $candidates) -eq 0
     return 1
   end
 
-  # Every candidate is an ancestor of current, so the ones no other candidate
-  # descends from are the nearest fork points.
+  # どの候補の子孫でもない候補が、直近の分岐元
   set -l nearest (git merge-base --independent $candidates)[1]
   for branch in (git for-each-ref --points-at="$nearest" --format='%(refname:short)' refs/heads/)
     if contains -- "$branch" $candidates
@@ -204,9 +200,7 @@ function __ja_pr
     return 1
   end
 
-  # gh names the local branch after the head ref, except on a fork PR whose head
-  # ref is the default branch -- there it prefixes the fork owner, so the
-  # worktree lands at base@<head-ref> while the branch is <owner>/<head-ref>.
+  # head ref が default branch の fork の PR では、gh が branch 名に owner を付ける
   set -l branch_name (gh pr view "$pr" --json headRefName --jq .headRefName)
   or return 1
 
@@ -241,8 +235,7 @@ function __ja_extract
   set -l worktree_path (__ja_worktree_path "$branch_name")
   __ja_check_free_path "$worktree_path"; or return 1
 
-  # Uncommitted changes belong to the extracted branch, so carry them over
-  # instead of leaving them on the parent in base.
+  # 未 commit の変更は切り出す branch に持っていく
   set -l stashed 0
   if __ja_is_dirty .
     git stash push --include-untracked -m "ja extract $branch_name"; or return 1
@@ -289,16 +282,13 @@ function __ja_mv
     return 1
   end
 
-  # git worktree move leaves .git/worktrees/<id> under the old name, so rename
-  # it here. Resolve the ids first: rev-parse loses its footing after the move.
+  # git worktree move は .git/worktrees/<id> を rename しない。move の後は rev-parse できないので先に求める
   set -l wt_dir (git rev-parse --git-common-dir)
   set wt_dir "$wt_dir/worktrees"
   set -l old_id (basename (git rev-parse --git-dir))
   set -l new_id (basename "$new_path")
 
-  # A stale id from a pre-fix rename can squat on new_id while the branch and
-  # the path are both free, so nothing below would catch it. Bail out before
-  # mutating anything.
+  # 古い id が new_id を占めていると下では気づけないので、何か変える前に止める
   if test "$old_id" != "$new_id"; and test -e "$wt_dir/$new_id"
     echo "Error: worktree admin dir '$new_id' is already in use" >&2
     return 1
@@ -307,7 +297,6 @@ function __ja_mv
   git worktree move "$current_path" "$new_path"; or return 1
   git -C "$new_path" branch -m "$new_name"; or return 1
 
-  # Equal ids mean the move already landed the admin dir on the right name.
   if test "$old_id" != "$new_id"
     mv "$wt_dir/$old_id" "$wt_dir/$new_id"; or return 1
     echo "gitdir: $wt_dir/$new_id" >"$new_path/.git"; or return 1
@@ -335,18 +324,16 @@ function __ja_land
     return 1
   end
 
-  # Check before rebasing: a dirty base would fail the fast-forward and leave
-  # the branch rebased but not landed.
+  # base が dirty だと rebase だけして fast-forward に失敗するので、先に確かめる
   if __ja_is_dirty "$base" --untracked-files=no
     echo "Error: Base directory has uncommitted changes" >&2
     return 1
   end
 
-  # On conflict, resolve with `git rebase --continue` and run this again.
+  # conflict したら git rebase --continue の後にもう一度実行する
   git rebase "$home_branch"; or return 1
 
-  # home_branch is checked out in base, so advance it there rather than via
-  # update-ref, which would leave base's index and working tree behind.
+  # update-ref だと base の working tree が取り残されるので、base で merge する
   git -C "$base" merge --ff-only "$branch_name"; or return 1
 
   if set -q _flag_delete
@@ -376,8 +363,7 @@ function __ja_del
   end
 
   if set -q _flag_force
-    # A single --force only bypasses the dirty-worktree check; a locked
-    # worktree needs it passed twice.
+    # lock された worktree は --force が 2 つ要る
     git worktree remove --force --force "$worktree_path"; or return 1
   else
     git worktree remove "$worktree_path"; or return 1
@@ -445,8 +431,7 @@ function __ja_squash_merged --description "Succeed if <branch>'s changes are alr
   set -l fork (git merge-base "$target" "$branch" 2>/dev/null)
   or return 1
 
-  # Squash the branch into one commit on its fork point; git cherry marks it
-  # with '-' when target already has an equivalent patch.
+  # 分岐元に 1 commit へ squash し、target に同じ patch があれば git cherry が '-' を付ける
   set -l squashed (git commit-tree "$branch^{tree}" -p "$fork" -m _ 2>/dev/null)
   or return 1
   string match -q -- '-*' (git cherry "$target" "$squashed")
@@ -462,8 +447,7 @@ function __ja_clean --description "Remove worktrees whose branch is merged into 
     return 1
   end
 
-  # The remote-tracking ref is assumed fetched, so it is usually ahead of the
-  # local default branch.
+  # fetch 済みの remote-tracking ref のほうが普通は新しい
   set -l target "$default_branch"
   if git show-ref --verify --quiet "refs/remotes/origin/$default_branch"
     set target "origin/$default_branch"
@@ -513,8 +497,7 @@ function __ja_clean --description "Remove worktrees whose branch is merged into 
     end
     git worktree remove "$path"; or continue
     if set -q _flag_branch
-      # Squashed and gone branches are not merged as far as git branch -d
-      # can tell, so force it: the checks above already vouch for them.
+      # squash 済みの branch は -d では消せない。上で確かめてある
       git branch -D "$branch"
     end
     set cleaned (math $cleaned + 1)

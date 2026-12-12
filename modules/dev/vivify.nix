@@ -1,7 +1,6 @@
 _:
 
-# nvim の vivify.vim が使う Markdown の preview。
-# nixpkgs では Linux 向けだけなので、macOS では Homebrew から入れる
+# nixpkgs は Linux 向けだけなので、macOS では Homebrew から入れる
 {
   flake.modules.nixos.vivify.people.home.imports = [
     (
@@ -12,7 +11,6 @@ _:
     )
   ];
 
-  # homebrew は darwin.pc でだけ有効にしている
   flake.modules.darwin.vivify.homebrew = {
     taps = [
       {

@@ -14,8 +14,7 @@ _:
       grammarsPath = pkgs.symlinkJoin {
         name = "nvim-treesitter-grammars";
         paths = treesitterGrammars.dependencies;
-        # queries は TREESITTER_PATH (nvim-treesitter の runtime) から読む。
-        # 両方にあると inherits 先の query が重複し、深いネストで match_limit を超えて highlight が消える
+        # queries は nvim-treesitter から読む。重複すると深いネストで highlight が消える
         postBuild = "rm -r $out/queries";
       };
       neovim = pkgs.neovim-unwrapped;
@@ -41,14 +40,13 @@ _:
           flavor
         ];
 
-        # 言語ごとの language server などは modules/lang/ の各ファイルが足す
       };
 
       home.packages = [
         (pkgs.writeShellScriptBin "simplenvim" ''
           env NVIM_SIMPLE_MODE=1 ${finalNvim} "$@"
         '')
-        # Only path that writes nvim-config/lazy-lock.json; see config/lazy.lua.
+        # lazy-lock.json を書くのはこれだけ (config/lazy.lua)
         (pkgs.writeShellScriptBin "nvim-lazy-update" ''
           env NVIM_LAZY_LOCK_UPDATE=1 ${finalNvim} --headless "+Lazy! sync" +qa
         '')
@@ -68,18 +66,13 @@ _:
         EDITOR = "simplenvim";
       };
 
-      # Prevent programs.neovim from generating init.lua inside the symlinked dir.
-      # home-manager sorts files by path length and processes .config/nvim first,
-      # so realpath -m on .config/nvim/init.lua resolves through the out-of-store
-      # symlink to /home/mori/dotfiles/nvim-config/init.lua, which is outside $realOut.
+      # .config/nvim は out-of-store symlink なので、その中に init.lua を生成させない
       xdg.configFile."nvim/init.lua" = lib.mkForce { enable = false; };
 
       home.file.".config/nvim".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/nvim-config";
     };
 
-  # テキストは nvim (simplenvim ではなく通常の設定) で開く。端末は xdg-terminal-exec が選ぶ。
-  # 画面を持つホストはどれも dev を入れているので、nvim.desktop はある。
-  # 決めないと home-manager の vim (vim-full) が持つ gVim で開かれる
+  # 決めないと gVim で開かれる
   flake.modules.nixos.pc.xdg.mime.defaultApplications."text/plain" = [ "nvim.desktop" ];
 }

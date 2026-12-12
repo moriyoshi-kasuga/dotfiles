@@ -1,23 +1,22 @@
 { lib, ... }:
 
 let
-  # Single source for both permissions.deny and the PreToolUse guard hook.
-  # Aliases are listed too (gh pr new, docker image push). The guard also blocks `gh api` writes.
+  # permissions.deny と PreToolUse の guard の両方で使う。別名も並べる
   guardedCommands = [
-    # privilege escalation
+    # 権限昇格
     "sudo"
     "su"
     "doas"
     "run0"
     "pkexec"
-    # system activation
+    # system の適用
     "nixos-rebuild switch"
     "nixos-rebuild boot"
     "nixos-rebuild test"
     "darwin-rebuild switch"
     "darwin-rebuild activate"
     "terraform"
-    # publishing
+    # 公開
     "git push"
     "cargo publish"
     "cargo release"
@@ -29,7 +28,7 @@ let
     "docker push"
     "docker image push"
     "docker compose push"
-    # GitHub writes
+    # GitHub への書き込み
     "gh pr create"
     "gh pr new"
     "gh pr merge"

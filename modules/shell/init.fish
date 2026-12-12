@@ -1,4 +1,4 @@
-# vim modeを試したが、shellでvim mode使うのは何か違和感があるためemacs modeを使用する
+# vim mode は合わなかったので emacs mode を使う
 
 set -g fish_greeting ""
 

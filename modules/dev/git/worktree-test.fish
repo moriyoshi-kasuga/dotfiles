@@ -1,6 +1,5 @@
-# Runs `ja` against throwaway repositories. Usage: fish worktree-test.fish <worktree.fish>
-# Each repository is cloned from a local bare origin, so origin/HEAD points at main.
-# `pr` (gh) and fuzzy `cd` (fzf) need network or a tty and are not covered.
+# 使い捨ての repository で ja を試す。使い方: fish worktree-test.fish <worktree.fish>
+# pr (gh) と cd (fzf) は network か tty が要るので試さない
 
 source $argv[1]
 
@@ -21,7 +20,7 @@ function has_branch --argument-names name
   git show-ref --verify --quiet refs/heads/$name
 end
 
-# cd into a fresh clone at $root/<name>/repo, with main pushed to its origin.
+# $root/<name>/repo に新しく clone して cd する
 function new_repo --argument-names name
   set -g repo $root/$name/repo
   mkdir -p $root/$name
@@ -32,7 +31,7 @@ function new_repo --argument-names name
   cd $repo
 end
 
-# Keep the user's git config (signing, hooks, ...) out of the throwaway repositories.
+# user の git 設定 (署名や hook) を読ませない
 set -gx GIT_CONFIG_GLOBAL /dev/null
 set -gx GIT_CONFIG_NOSYSTEM 1
 set -gx GIT_AUTHOR_NAME test
@@ -42,10 +41,10 @@ set -gx GIT_COMMITTER_EMAIL test@example.com
 cd (mktemp -d)
 set -g root (pwd -P)
 
-# Outside a repository.
+# repository の外
 ja ls 2>/dev/null; and fail "ja outside a repository succeeded"
 
-# new: a fresh branch, then the same branch again from base.
+# new: 新しい branch と、base からもう一度同じ branch
 new_repo new
 ja new feat/a
 test (pwd) = $repo@feat-a; or fail "new: not in $repo@feat-a"
@@ -54,7 +53,7 @@ ja home
 ja new feat/a
 test (pwd) = $repo@feat-a; or fail "new: existing worktree not reused"
 
-# new: a local branch without a worktree, a branch only on origin, and --base.
+# new: worktree の無い local branch、origin だけの branch、--base
 ja home
 git branch local-only
 ja new local-only
@@ -72,7 +71,7 @@ ja home
 ja new 'bad..name' 2>/dev/null; and fail "new: invalid branch name accepted"
 test -e $repo@bad..name; and fail "new: worktree created for an invalid name"
 
-# mv: the path, the branch and git's admin dir all follow the new name.
+# mv: path、branch、.git/worktrees の id が新しい名前になる
 new_repo mv
 ja new feat/a
 commit_file a
@@ -90,7 +89,7 @@ ja new feat/c
 ja mv taken 2>/dev/null; and fail "mv: renamed onto an existing branch"
 test (git branch --show-current) = feat/c; or fail "mv: branch changed after a refused rename"
 
-# extract: the branch moves to a worktree with its uncommitted changes, base returns to the parent.
+# extract: 未 commit の変更ごと worktree に移り、base は親の branch に戻る
 new_repo extract
 git switch -q -c topic
 commit_file topic
@@ -104,7 +103,7 @@ test (git -C $repo branch --show-current) = main; or fail "extract: base not bac
 test -z "$(git -C $repo status --porcelain)"; or fail "extract: base left dirty"
 ja extract 2>/dev/null; and fail "extract: ran inside a worktree"
 
-# land: rebase onto the base's branch and fast-forward it; refuse when base is dirty.
+# land: base の branch に rebase して fast-forward する。base が dirty なら断る
 new_repo land
 ja new feat
 commit_file feat
@@ -123,7 +122,7 @@ test (git rev-parse main~1) = $before; or fail "land: history is not linear on t
 test -e $repo@feat; and fail "land -d: worktree left behind"
 has_branch feat; and fail "land -d: branch left behind"
 
-# del: by name from base, and the current worktree.
+# del: base から名前で消す、今の worktree を消す
 new_repo del
 ja new by-name
 ja home
@@ -136,7 +135,7 @@ test (pwd) = $repo; or fail "del: not back in base"
 test -e $repo@current; and fail "del: current worktree left behind"
 has_branch current; or fail "del: deleted the branch without --branch"
 
-# clean: merged, squash-merged and gone branches go; unmerged and dirty ones stay.
+# clean: merge 済み・squash 済み・remote から消えた branch は消し、未 merge と dirty は残す
 new_repo clean
 for branch in merged squashed gone unmerged dirty
   ja new $branch

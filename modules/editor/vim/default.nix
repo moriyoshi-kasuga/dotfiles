@@ -9,8 +9,7 @@ _:
       ...
     }:
     {
-      # vim は gvim が無くても gvim.desktop を入れる。noctalia の launcher は TryExec で
-      # 隠さないので、起動できない gVim が並ぶ。同じ ID は user 側が勝つ
+      # gvim が無くても gvim.desktop が入り、launcher に並ぶので隠す
       xdg.dataFile."applications/gvim.desktop" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         text = ''
           [Desktop Entry]
@@ -22,8 +21,7 @@ _:
 
       programs.vim = {
         enable = true;
-        # 既定の vim-full は gVim (GTK) まで入り、メニューに出る。クリップボードは
-        # vimrc で OSC 52 にしたので、GUI もクリップボードも持たない vim で足りる
+        # クリップボードは OSC 52 なので、vim-full は要らない
         packageConfigurable = pkgs.vim;
         plugins = with pkgs.vimPlugins; [
           catppuccin-vim
@@ -40,7 +38,7 @@ _:
             };
           })
         ];
-        # vimrc の ColorScheme autocmd を効かせるため、colorscheme は最後に読む
+        # vimrc の ColorScheme autocmd を効かせるため最後に読む
         extraConfig = builtins.readFile ./vimrc + ''
           colorscheme catppuccin_${config.catppuccin.flavor}
         '';

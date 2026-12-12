@@ -40,8 +40,7 @@ in
         pkgs.wezterm
       ];
 
-      # Terminal=true のデスクトップエントリ (nvim など) を Thunar などから開くとき、
-      # GLib は xdg-terminal-exec に端末を選ばせる。GLib 自身の候補に wezterm はない
+      # Terminal=true のエントリを開くとき、GLib は xdg-terminal-exec に端末を選ばせる
       xdg.terminal-exec = {
         enable = true;
         settings.default = [ "org.wezfurlong.wezterm.desktop" ];

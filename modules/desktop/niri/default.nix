@@ -1,9 +1,7 @@
 { config, lib, ... }:
 
 let
-  # config.kdl はこの順に config/*.kdl を include し、その後に Nix の値から作る
-  # config (generatedConfigs) を include する。後の include ほど優先されるので、
-  # ホスト固有の設定 (host.kdl) は最後に置く。
+  # この順に include し、その後に generatedConfigs を include する。後のものほど優先される
   sharedConfigs = [
     "misc"
     "input"
@@ -13,8 +11,7 @@ let
   ];
 in
 {
-  # flake check の eval-configs は評価するだけなので、niri validate を通す configDir は
-  # host ごとにここで build する
+  # eval-configs は評価だけで build しないので、niri validate を通す configDir をここで build する
   perSystem =
     { system, ... }:
     let
@@ -44,7 +41,7 @@ in
 
       generatedConfigs = [
         {
-          # 他の cursor 設定は misc.kdl にあり、include 間でプロパティごとにマージされる
+          # 残りの cursor 設定は misc.kdl にあり、プロパティごとにマージされる
           name = "cursor";
           text = ''
             cursor {
@@ -54,8 +51,7 @@ in
           '';
         }
         {
-          # 書かないと niri の既定の色 (浮動ウィンドウの枠はオレンジ、overview の背景はグレー) になる。
-          # 枠は windows.kdl の浮動ウィンドウにだけ付ける
+          # 書かないと niri の既定の色になる。枠は windows.kdl で浮動ウィンドウにだけ付ける
           name = "colors";
           text = ''
             layout {
@@ -82,7 +78,6 @@ in
         lib.concatMapStrings (name: "include \"config/${name}.kdl\"\n") includedConfigs
       );
 
-      # 壊れた KDL を deploy しないよう、ビルド時に niri validate を通す
       configDir =
         pkgs.runCommand "niri-config" { nativeBuildInputs = [ config.programs.niri.package ]; }
           ''
@@ -96,9 +91,7 @@ in
           '';
 
       home = {
-        # 画像と動画の viewer。mpv は catppuccin/nix の theme をそのまま使う。
-        # imv の theme は catppuccin/nix だと IFD でビルドされ、Mac で flake check が通らないので、
-        # 同じ 3 色 (catppuccin/imv の imv.tera) を palette から書く
+        # catppuccin/nix の imv の theme は IFD で、Mac の flake check が通らない。同じ 3 色を palette から書く
         programs.imv = {
           enable = true;
           settings.options = lib.mapAttrs (_: color: lib.removePrefix "#" palette.${color}) {
@@ -110,9 +103,7 @@ in
         catppuccin.imv.enable = false;
         programs.mpv.enable = true;
 
-        # niri が渡す XCURSOR_THEME を読まない GTK と Chromium 系のアプリは、
-        # settings portal (dconf) と settings.ini から cursor を読む。
-        # 書かないと portal が既定の Adwaita を返すので、同じ theme と size を書かせる
+        # GTK と Chromium 系は XCURSOR_THEME を読まず、portal と settings.ini から cursor を読む
         catppuccin.cursors.enable = true;
         home.pointerCursor = {
           size = cursorSize;
@@ -179,19 +170,13 @@ in
           brightnessctl
         ];
 
-        # FileChooser は gtk portal にする。programs.niri の既定 (useNautilus) だと
-        # gnome portal が Nautilus を開き、ファイルマネージャ (Thunar) と別物になる。
-        # false にすると programs.niri 自身が niri-portals.conf の FileChooser を gtk にする
-        # (gtk portal は programs.niri が入れる)
+        # 既定では FileChooser が Nautilus になる。false で gtk portal になる
         programs.niri.useNautilus = false;
 
         xdg.portal.xdgOpenUsePortal = true;
 
-        # XDG_SESSION_TYPE や XDG_CURRENT_DESKTOP は niri --session が自分で設定し、
-        # greetd のセッションにだけ渡している (modules/desktop/greetd.nix)。
-        # ここに書くと /etc/pam/environment 経由で ssh や tty のセッションにまで付く。
-        # SDL_VIDEODRIVER も強制しない: Steam のネイティブゲーム (Unity など) が
-        # Wayland バックエンドで落ちるので、SDL 自身の選択 (X11 なら xwayland-satellite) に任せる。
+        # ssh や tty のセッションにも付くので、XDG_SESSION_TYPE などは greetd.nix で渡す。
+        # SDL_VIDEODRIVER は Steam のネイティブゲームが Wayland で落ちるので強制しない
         environment.sessionVariables = {
           CLUTTER_BACKEND = "wayland";
 
