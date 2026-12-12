@@ -55,10 +55,6 @@ nh os switch -u     # flake update してから適用
 | `laptop-mac`   | macOS (aarch64) | ノートPC (macOS)         |
 | `job`          | macOS (aarch64) | 仕事用                   |
 
-ホストを足すときは `hosts/<name>/default.nix` を作り、設定の名前と `people.flakeHost` を `<name>` にそろえます。
-nh はこの名前で設定を選ぶので、ずれていると `nix flake check` が落ちます。
-hardware configuration は `_` で始まる名前にして、import-tree に読ませません。
-
 ## Environment
 
 unixpornではなく、シンプルさを保つための設定です。
@@ -75,67 +71,18 @@ unixpornではなく、シンプルさを保つための設定です。
 
 ## Module Hierarchy
 
-このリポジトリは [dendritic pattern](https://github.com/mightyiam/dendritic) を採用しています。
-`modules/` と `hosts/` 以下のすべての `.nix` ファイルは [flake-parts](https://flake.parts) モジュールで、
-[import-tree](https://github.com/vic/import-tree) が再帰的に import します
+[dendritic pattern](https://github.com/mightyiam/dendritic) を採用しています。
+`modules/` と `hosts/` 以下の `.nix` ファイルはすべて [flake-parts](https://flake.parts) モジュールで、[import-tree](https://github.com/vic/import-tree) が再帰的に import します。
+ディレクトリは OS ではなく機能ごとに分けています。
 
-### 層
+ホストは次の 4 つの層と、必要な機能を個別に import します。
 
-各ファイルは `flake.modules.<nixos|darwin>.<名前>` に設定を書き足します。ホストが import する名前は次の 4 つと、下の任意の機能です。
-
-| 名前   | 対象                 | 内容                                                                                           |
-| :----- | :------------------- | :--------------------------------------------------------------------------------------------- |
-| `core` | 全ホスト             | このリポジトリのホストとして評価・適用・更新するのに要るもの (nix、nh、ユーザー、home-manager) |
-| `base` | 全ホスト             | OS の基本設定、zsh、vim、git、テーマ、tailscale                                                |
-| `dev`  | 端末で作業するホスト | fish と shell の道具、neovim、tmux、CLI ツール                                                 |
-| `pc`   | 画面を持つホスト     | terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定                                  |
-
-`core` に書き足すのは `modules/core/` の下のファイルだけです。
-
-home 側の設定は次の 2 通りで入れます。
-
-- `core` / `base` / `dev` に入れるものは `flake.modules.homeManager.<名前>` に書きます。`modules/core/home-manager.nix` が `nixos.<名前>` / `darwin.<名前>` から primaryUser に入れます。
-- OS で絞るものや `pc` のものは `flake.modules.<nixos|darwin>.<名前>.people.home.imports` から入れます。
-
-それ以外の任意の機能は、名前付きのモジュールとしてホストが個別に選びます。
-名前は定義しているファイルの名前 (ディレクトリならその名前) で、`modules/lang/` の下のものには `lang.` が付きます。homeManager のものは `people.home.imports` で選びます。
-
-- homeManager: `postgresql` / `process-compose` / `lang.bash` / `lang.buf` / `lang.c` / `lang.dockerfile` / `lang.elm` / `lang.github-actions` / `lang.go` / `lang.haskell` / `lang.just` / `lang.lua` / `lang.markdown` / `lang.nix` / `lang.node` / `lang.python` / `lang.rust` / `lang.toml` / `lang.typst` / `lang.web`
-- nixos: `claude-code` / `docker` / `vivify` / `amd` / `nvidia` / `iphone` / `game` / `server`
-- darwin: `claude-code` / `docker` / `vivify` / `ios-dev` / `omniwm`
-
-### ディレクトリ
-
-ディレクトリは OS ではなく機能ごとに分けています。どの OS 向けかは、ファイル内で書き足している class で分かります。
-OS 固有の home 設定も `homeManager.*` の中で OS を判定せず、`nixos.*` / `darwin.*` から `people.home.imports` で入れます。
-ただし `lang.*` は両 OS のホストが `people.home.imports` で選ぶ home 専用のモジュールなので、中で OS を判定します。
-
-各ディレクトリに置くものの基準です。中身は網羅しません。
-
-- `modules/`
-  - `core/`: `core` の中身。nix 自体、nixpkgs、nh の設定、`people.primaryUser` / `people.flakeHost` / `people.home`、home-manager の統合と層の配線、stateVersion
-  - `style/`: テーマ、フォント、壁紙などの見た目
-  - `shell/`: 対話シェルと、シェルに組み込んで使う道具 (prompt、hook や alias で連携するもの、OS 差を埋める shim)
-  - `editor/`: エディタ。言語ごとのツールは持たない
-  - `terminal/`: 端末エミュレータ
-  - `lang/`: 言語やファイル形式ごとの toolchain・language server・formatter・linter。1 つのファイルかディレクトリが 1 つの `lang.<名前>`
-    - nvim が使うもの (language server、nvim から呼ぶ formatter・linter、DAP adapter) は `programs.neovim.extraPackages` に入れ、nvim の中からだけ見えるようにする。compiler・build tool・runtime・端末で使う CLI は `home.packages` に入れる
-    - nvim が使うものを足したら、`nvim-config/lua/plugins/full/` の対応する設定にも足す。lspconfig の server は `lsp.lua`、formatter は `format.lua`、linter は `lint.lua`、DAP adapter は `dap.lua`、専用の plugin を使う rust は `rust.lua` 。`lsp.lua`・`format.lua`・`lint.lua` は、実行ファイルが無いホストではその tool を使わない
-  - `dev/`: 言語によらない開発ツール
-  - `desktop/`: 画面を持つホストのデスクトップ環境と GUI アプリ
-  - `macos/`: macOS にしかない設定とツール
-  - `networking/`: ネットワークと VPN
-  - `system/`: OS の基本的な設定と、`server` のような用途ごとの設定
-  - `hardware/`: 特定のハードウェアと周辺機器
-  - `flake/`: flake-parts 自体の設定（lint / eval check・formatter・devShell）
-- `hosts/<name>/`: ホストごとの `nixosConfigurations` / `darwinConfigurations`
-
-### 書き方
-
-- パッケージは、書いている class の一覧に入れます。NixOS と nix-darwin は `environment.systemPackages`、home-manager は `home.packages`、macOS の GUI アプリは `homebrew.casks` です。専用の option があるもの (nvim が使う tool は `programs.neovim.extraPackages`、フォントは `fonts.packages`、ライブラリは `library.libs`) はそちらに入れます。`users.users.<user>.packages` は使いません。
-- 他の module やホストから値を受け取る option (`library.libs`、`shell.interactiveVariables`、`style.fonts.monospace` など) は、その値を使う module で宣言します。
-- 設定ファイルを生成する module は、生成した内容を検査する check を同じファイルに置きます (niri の設定、fish の設定、Claude Code の guard)。
-- README の一覧のうち、任意の機能、Hosts、`modules/` 直下は網羅していて、`nix flake check` が実際の定義と照合します。ほかの説明は網羅しません。
+| 名前   | 対象                 | 内容                                                          |
+| :----- | :------------------- | :------------------------------------------------------------ |
+| `core` | 全ホスト             | nix、nh、ユーザー、home-manager                               |
+| `base` | 全ホスト             | OS の基本設定、zsh、vim、git、テーマ、tailscale               |
+| `dev`  | 端末で作業するホスト | fish と shell の道具、neovim、tmux、CLI ツール                |
+| `pc`   | 画面を持つホスト     | terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定 |
 
 ## License
 
