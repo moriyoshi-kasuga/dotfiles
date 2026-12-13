@@ -1,5 +1,10 @@
 vim.o.winborder = "single"
 
+-- cmdheight は fold の設定より先に変える。後から変えるとウィンドウの高さが変わって fold が計算され、
+-- 起動時に foldexpr 経由で vim.treesitter が読まれてしまう
+vim.opt.showcmd = false
+vim.opt.cmdheight = 0
+
 vim.opt.backup = true
 -- 既定の "."（編集中のファイルの隣）を外し、stdpath("state")/backup// だけにする
 -- ディレクトリは nvim が作り、末尾の // で同名ファイルの backup も衝突しない
@@ -90,7 +95,3 @@ vim.g.loaded_node_provider = 0
 vim.g.loaded_python3_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
-
--- hide cmd
-vim.opt.showcmd = false
-vim.opt.cmdheight = 0

@@ -18,8 +18,14 @@ vim.opt.rtp:prepend(lazypath)
 -- lazy-lock.json is owned by the dotfiles repo: lazy only follows it.
 -- It is written only by `nvim-lazy-update` (NVIM_LAZY_LOCK_UPDATE=1).
 local lock_writable = vim.env.NVIM_LAZY_LOCK_UPDATE == "1"
+-- The module is replaced through package.preload so that it (and git, semver,
+-- process it pulls in) is loaded only when lazy actually uses it.
 if not lock_writable then
-  require("lazy.manage.lock").update = function() end
+  package.preload["lazy.manage.lock"] = function()
+    local lock = dofile(lazypath .. "/lua/lazy/manage/lock.lua")
+    lock.update = function() end
+    return lock
+  end
 end
 
 -- Setup lazy.nvim
