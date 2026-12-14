@@ -43,6 +43,40 @@ let
             ];
           }
           {
+            # 単押しは IME の切り替え、ほかのキーと組み合わせたときは Command のまま。
+            # lazy にして、単押しのときに Command の押下をアプリへ送らない
+            description = "Left Command alone to Eisuu, Right Command alone to Kana";
+            manipulators =
+              map
+                (
+                  { side, key }:
+                  {
+                    type = "basic";
+                    from = {
+                      key_code = "${side}_command";
+                      modifiers.optional = [ "any" ];
+                    };
+                    to = [
+                      {
+                        key_code = "${side}_command";
+                        lazy = true;
+                      }
+                    ];
+                    to_if_alone = [ { key_code = key; } ];
+                  }
+                )
+                [
+                  {
+                    side = "left";
+                    key = "japanese_eisuu";
+                  }
+                  {
+                    side = "right";
+                    key = "japanese_kana";
+                  }
+                ];
+          }
+          {
             # macOS の日本語 IME は変換中の Ctrl+H で文字を消さない。
             # 英字入力のときは端末などに Ctrl+H をそのまま送るため、日本語入力のときだけ変える
             description = "Ctrl+H to Backspace while Japanese input";
