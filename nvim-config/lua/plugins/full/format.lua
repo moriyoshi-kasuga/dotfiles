@@ -46,6 +46,7 @@ local formatters_by_ft = {
   bash = { "shfmt" },
   python = { "ruff_format" },
   markdown = { "rumdl" },
+  elm = { "elm_format" },
   svelte = { "prettier" },
   astro = { "prettier" },
 }

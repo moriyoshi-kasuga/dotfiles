@@ -84,6 +84,7 @@ in
             home."lang.c"
             home."lang.dockerfile"
             home."lang.github-actions"
+            home."lang.elm"
             home."lang.go"
             home."lang.haskell"
             home."lang.just"

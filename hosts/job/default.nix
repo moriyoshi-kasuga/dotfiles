@@ -34,6 +34,7 @@ in
             home."lang.c"
             home."lang.bash"
             home."lang.dockerfile"
+            home."lang.elm"
             home."lang.github-actions"
             home."lang.just"
             home."lang.nix"
