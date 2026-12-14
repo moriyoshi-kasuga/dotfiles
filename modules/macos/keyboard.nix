@@ -68,10 +68,21 @@ let
     ];
   };
 
-  home = {
-    # read-only なので GUI からは変えられない
-    xdg.configFile."karabiner/karabiner.json".text = builtins.toJSON karabiner;
-  };
+  home =
+    { pkgs, config, ... }:
+    let
+      file = pkgs.writeText "karabiner.json" (builtins.toJSON karabiner);
+    in
+    {
+      # Karabiner は起動時に karabiner.json へ書き込もうとし、read-only の symlink だと毎回警告を出す。
+      # そのため書き込めるコピーを置き、switch のたびに上書きする。GUI で変えた内容は次の switch で消える
+      home.activation.karabinerConfig = config.lib.dag.entryAfter [ "linkGeneration" ] ''
+        dir="${config.xdg.configHome}/karabiner"
+        run mkdir -p "$dir"
+        run rm -f "$dir/karabiner.json"
+        run install -m 644 ${file} "$dir/karabiner.json"
+      '';
+    };
 in
 {
   flake.modules.darwin.pc = {
