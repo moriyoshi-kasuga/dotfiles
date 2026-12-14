@@ -42,6 +42,27 @@ let
               }
             ];
           }
+          {
+            # macOS の日本語 IME は変換中の Ctrl+H で文字を消さない。
+            # 英字入力のときは端末などに Ctrl+H をそのまま送るため、日本語入力のときだけ変える
+            description = "Ctrl+H to Backspace while Japanese input";
+            manipulators = [
+              {
+                type = "basic";
+                from = {
+                  key_code = "h";
+                  modifiers.mandatory = [ "control" ];
+                };
+                to = [ { key_code = "delete_or_backspace"; } ];
+                conditions = [
+                  {
+                    type = "input_source_if";
+                    input_sources = [ { language = "^ja$"; } ];
+                  }
+                ];
+              }
+            ];
+          }
         ];
       }
     ];
