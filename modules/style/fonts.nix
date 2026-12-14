@@ -32,7 +32,14 @@ let
     ++ (with pkgs; [
       noto-fonts
       noto-fonts-cjk-sans
+      noto-fonts-cjk-serif
       noto-fonts-color-emoji
+      # NixOS の fonts.enableDefaultPackages と同じもの
+      dejavu_fonts
+      freefont_ttf
+      gyre-fonts
+      liberation_ttf
+      unifont
     ]);
 
   options =
@@ -71,6 +78,8 @@ in
     {
       imports = [ options ];
       fonts = {
+        # 既定のフォントは packages に含めて、darwin とそろえる
+        enableDefaultPackages = false;
         packages = packages pkgs;
         fontconfig.defaultFonts = {
           emoji = [ "Noto Color Emoji" ];
