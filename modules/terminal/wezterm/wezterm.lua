@@ -112,9 +112,9 @@ config.keys = {
   { key = "¥", action = act.SendString("\\") },
 
   -- Font size
-  { key = "=", mods = "CMD", action = act.IncreaseFontSize },
-  { key = "-", mods = "CMD", action = act.DecreaseFontSize },
-  { key = ".", mods = "CMD", action = act.ResetFontSize },
+  { key = "=", mods = "CMD|CTRL", action = act.IncreaseFontSize },
+  { key = "-", mods = "CMD|CTRL", action = act.DecreaseFontSize },
+  { key = ".", mods = "CMD|CTRL", action = act.ResetFontSize },
 
   -- Window
   { key = "n", mods = "CMD", action = act.SpawnWindow },
