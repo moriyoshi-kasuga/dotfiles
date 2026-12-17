@@ -106,6 +106,7 @@ in
         # GTK と Chromium 系は XCURSOR_THEME を読まず、portal と settings.ini から cursor を読む
         catppuccin.cursors.enable = true;
         home.pointerCursor = {
+          enable = true;
           size = cursorSize;
           gtk.enable = true;
         };

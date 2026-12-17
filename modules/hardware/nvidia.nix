@@ -4,15 +4,10 @@ _:
   flake.modules.nixos.nvidia =
     { pkgs, ... }:
     {
-      boot.kernelParams = [
-        "nvidia-drm.modeset=1"
-        "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
-      ];
       hardware.graphics = {
         enable = true;
         enable32Bit = true;
         extraPackages = with pkgs; [
-          nvidia-vaapi-driver
           libva-vdpau-driver
           libvdpau-va-gl
         ];
