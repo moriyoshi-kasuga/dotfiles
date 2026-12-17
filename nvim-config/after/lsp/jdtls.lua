@@ -1,6 +1,6 @@
 -- nvim-lspconfig and nvim-jdtls both ship lsp/jdtls.lua, and which one wins
--- depends on the runtimepath order. Everything they disagree on (cmd,
--- root_markers) is set here, so it does not matter.
+-- depends on the runtimepath order. Everything they disagree on (cmd, root)
+-- is set here, so it does not matter.
 
 -- One workspace per project; the hash keeps same-named projects apart.
 ---@param root_dir string
@@ -23,13 +23,17 @@ return {
       detached = config.detached,
     })
   end,
-  -- The outermost build root first, so a submodule of a multi-module project
-  -- shares one jdtls with its parent.
-  root_markers = {
-    { "mvnw", "gradlew", "settings.gradle", "settings.gradle.kts" },
-    { "pom.xml", "build.gradle", "build.gradle.kts", "build.xml" },
-    ".git",
-  },
+  root_dir = function(bufnr, on_dir)
+    local util = require("config.util")
+    -- java files of a Scala project belong to metals (plugins/full/scala.lua)
+    if util.scala_project_root(bufnr) then
+      return
+    end
+    local root = util.jvm_build_root(bufnr)
+    if root then
+      on_dir(root)
+    end
+  end,
   on_attach = function(_, bufnr)
     ---@param mode string|string[]
     ---@param lhs string

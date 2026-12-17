@@ -95,6 +95,7 @@ in
             home."lang.node"
             home."lang.python"
             home."lang.rust"
+            home."lang.scala"
             home."lang.toml"
             home."lang.typst"
             home."lang.web"

@@ -5,6 +5,43 @@ M.is_in_simple_mode = function()
   return vim.env.NVIM_SIMPLE_MODE == "1"
 end
 
+-- Root of the gradle, maven or ant build a buffer or path belongs to. The
+-- outermost build root comes first, so a submodule of a multi-module project
+-- resolves to its parent.
+---@param source integer|string
+---@return string?
+M.jvm_build_root = function(source)
+  return vim.fs.root(source, {
+    { "mvnw", "gradlew", "settings.gradle", "settings.gradle.kts" },
+    { "pom.xml", "build.gradle", "build.gradle.kts", "build.xml" },
+    ".git",
+  })
+end
+
+---@type table<string, boolean>
+local has_scala_sources = {}
+
+-- Root of the Scala project a buffer or path belongs to: an sbt or mill
+-- build, or a gradle or maven build with Scala sources in it or in one of its
+-- direct submodules. Metals serves every file under it, java included, and
+-- jdtls stays out of it.
+---@param source integer|string
+---@return string?
+M.scala_project_root = function(source)
+  local root = vim.fs.root(source, { "build.sbt", "build.mill", "build.sc" })
+  if root then
+    return root
+  end
+  root = M.jvm_build_root(source)
+  if not root then
+    return nil
+  end
+  if has_scala_sources[root] == nil then
+    has_scala_sources[root] = vim.fn.glob(root .. "/src/*/scala") ~= "" or vim.fn.glob(root .. "/*/src/*/scala") ~= ""
+  end
+  return has_scala_sources[root] and root or nil
+end
+
 -- Run an LSP request that returns Locations (e.g. a file-references request)
 -- and show the result in fzf-lua's quickfix picker, the same way `gr` does
 -- for the built-in references handler.
