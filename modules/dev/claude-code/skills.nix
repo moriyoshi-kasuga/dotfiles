@@ -17,6 +17,16 @@ let
         "engineering/improve-codebase-architecture"
         "engineering/domain-modeling"
         "engineering/code-review"
+        "engineering/setup-matt-pocock-skills"
+        "engineering/grill-with-docs"
+        "engineering/to-spec"
+        "engineering/to-tickets"
+        "engineering/implement"
+        "engineering/tdd"
+        "engineering/retro"
+        "engineering/research"
+        "engineering/prototype"
+        "engineering/wayfinder"
       ];
     in
     {
