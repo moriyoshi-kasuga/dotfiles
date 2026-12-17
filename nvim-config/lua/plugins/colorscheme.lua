@@ -10,6 +10,22 @@ return {
       flavour = vim.env.CATPPUCCIN_FLAVOR or "macchiato",
       compile = { enabled = true },
       term_colors = true,
+      -- 自動検出は起動ごとに約 1.7ms かかり、vim.pack を読んで空の site/pack/core を作るので、明示する
+      auto_integrations = false,
+      integrations = {
+        aerial = true,
+        blink_cmp = true,
+        fidget = true,
+        fzf = true,
+        gitsigns = true,
+        grug_far = true,
+        mini = true,
+        neotest = true,
+        nvim_surround = true,
+        render_markdown = true,
+        snacks = true,
+        which_key = true,
+      },
       custom_highlights = function(colors)
         return {
           -- gitsigns と diagnostic はどちらも行番号の色で示す。
