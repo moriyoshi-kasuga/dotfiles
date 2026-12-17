@@ -40,6 +40,8 @@ _:
           flavor
         ];
 
+        # .config/nvim は out-of-store symlink なので、initLua は wrapper から読ませる
+        sideloadInitLua = true;
       };
 
       home.packages = [
@@ -65,9 +67,6 @@ _:
         MANPAGER = "simplenvim +Man!";
         EDITOR = "simplenvim";
       };
-
-      # .config/nvim は out-of-store symlink なので、その中に init.lua を生成させない
-      xdg.configFile."nvim/init.lua" = lib.mkForce { enable = false; };
 
       home.file.".config/nvim".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/nvim-config";
