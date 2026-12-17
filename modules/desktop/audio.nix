@@ -25,10 +25,12 @@ let
           # blocklist と plugins_order が無いと読み込まれない
           blocklist = [ ];
           plugins_order = [
-            "rnnoise#0"
+            "deepfilternet#0"
+            "autogain#0"
             "compressor#0"
           ];
-          "rnnoise#0".output-gain = -20.6;
+          "deepfilternet#0" = { };
+          "autogain#0".target = -5.0;
           "compressor#0" = { };
         };
       };
