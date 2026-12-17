@@ -2,9 +2,12 @@
 -- 渡されていなければ、option 補完なしで nixpkgs だけを読む
 local flake_path = vim.env.NIXD_FLAKE
 local host = vim.env.NIXD_FLAKE_HOST
+-- 既定の info では、1 request ごとの trace が stderr に出て lsp.log に ERROR として残る
+local cmd = { "nixd", "--log=error" }
 
 if not flake_path or flake_path == "" or not host or host == "" then
   return {
+    cmd = cmd,
     settings = {
       nixd = {
         nixpkgs = { expr = "import <nixpkgs> { }" },
@@ -25,6 +28,7 @@ local function first_config(attr)
 end
 
 return {
+  cmd = cmd,
   settings = {
     nixd = {
       -- overlay や allowUnfree を含め、この host が実際に使う pkgs
