@@ -1,5 +1,7 @@
-# PreToolUse hook. Exit 2 blocks the tool call and feeds stderr back to Claude.
-# GUARDED_COMMANDS: newline-separated command word sequences (e.g. "git push")
+# PreToolUse hook. Exit 2 blocks the tool call and feeds stderr back to Claude. A
+# permissionDecision of "ask" on stdout makes Claude Code ask the user, even in auto mode.
+# DENIED_COMMANDS / ASKED_COMMANDS: newline-separated command word sequences (e.g. "git push").
+# A denied command blocks the call even when the same call also has an asked one.
 # GUARDED_READS / GUARDED_EDITS: newline-separated globs. Globs without "/" match the basename.
 #
 # Bash commands are parsed with shfmt, so a guarded word only counts where bash runs it as a
@@ -7,7 +9,7 @@
 # (bash -c, eval, ssh, watch, heredocs and here-strings fed to a shell) are parsed again, and
 # commands that another command runs (nix develop -c, find -exec) are checked as commands too.
 # If parsing fails, the command is scanned as plain text instead.
-# `gh api` is blocked when it writes, since any GitHub write can go through it.
+# `gh api` asks when it writes, since any GitHub write can go through it.
 
 set -E
 # A failing guard must not let the tool call through (any exit status but 2 does).
@@ -19,6 +21,12 @@ tool=$(jq -r '.tool_name // ""' <<<"$input")
 block() {
   echo "BLOCKED: $1" >&2
   exit 2
+}
+
+# Asks are collected and reported at the end, so that a later denied command still blocks.
+asks=()
+ask() {
+  asks+=("$1")
 }
 
 matches_glob() {
@@ -44,15 +52,22 @@ prefix="(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|$wrappers|-[^[:space:]]+|[0-9]+[s
 # "cargo +nightly publish".
 word_sep='([[:space:]]+[-+][^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+'
 
-mapfile -t guarded_names < <(grep . <<<"$GUARDED_COMMANDS")
-guarded_patterns=("${guarded_names[@]// /$word_sep}")
+mapfile -t denied_names < <(grep . <<<"$DENIED_COMMANDS")
+denied_patterns=("${denied_names[@]// /$word_sep}")
+mapfile -t asked_names < <(grep . <<<"$ASKED_COMMANDS")
+asked_patterns=("${asked_names[@]// /$word_sep}")
 
 # One simple command, its words joined by single spaces.
 check_command_line() {
   local i
-  for i in "${!guarded_patterns[@]}"; do
-    if [[ $1 =~ ^$prefix${guarded_patterns[i]}([[:space:]]|$) ]]; then
-      block "\`${guarded_names[i]}\` is not allowed."
+  for i in "${!denied_patterns[@]}"; do
+    if [[ $1 =~ ^$prefix${denied_patterns[i]}([[:space:]]|$) ]]; then
+      block "\`${denied_names[i]}\` is not allowed."
+    fi
+  done
+  for i in "${!asked_patterns[@]}"; do
+    if [[ $1 =~ ^$prefix${asked_patterns[i]}([[:space:]]|$) ]]; then
+      ask "\`${asked_names[i]}\` needs the user's confirmation."
     fi
   done
 }
@@ -67,9 +82,14 @@ check_path() {
 scan_text() {
   local cmd=$1 i token
   local start='(^|[;&|({`!"'"'"']|\$\()[[:space:]]*'
-  for i in "${!guarded_patterns[@]}"; do
-    if grep -qE "$start$prefix${guarded_patterns[i]}([[:space:]]|$|[;&|)\`\"'])" <<<"$cmd"; then
-      block "\`${guarded_names[i]}\` is not allowed."
+  for i in "${!denied_patterns[@]}"; do
+    if grep -qE "$start$prefix${denied_patterns[i]}([[:space:]]|$|[;&|)\`\"'])" <<<"$cmd"; then
+      block "\`${denied_names[i]}\` is not allowed."
+    fi
+  done
+  for i in "${!asked_patterns[@]}"; do
+    if grep -qE "$start$prefix${asked_patterns[i]}([[:space:]]|$|[;&|)\`\"'])" <<<"$cmd"; then
+      ask "\`${asked_names[i]}\` needs the user's confirmation."
     fi
   done
   while IFS= read -r token; do
@@ -79,7 +99,7 @@ scan_text() {
 
 # Turns the shfmt AST into NUL-separated items:
 #   line:<words of a simple command, or of a command it runs>  path:<a word or redirect target>
-#   script:<text a shell runs>  deny:<why the command is blocked>
+#   script:<text a shell runs>  ask:<why the command needs confirmation>
 # Parts of a word only known at run time (variables, command substitutions) become "_".
 # shellcheck disable=SC2016
 ast_filter='
@@ -152,7 +172,7 @@ ast_filter='
       | ($w | commands
           | "line:" + (map(gsub("\\s"; "_")) | join(" ")),
             (scripts | "script:" + .),
-            (select(gh_api_writes) | "deny:`gh api` that writes is not allowed (a method other than GET, or fields without -X GET)."))
+            (select(gh_api_writes) | "ask:`gh api` that writes needs the user\u0027s confirmation (a method other than GET, or fields without -X GET)."))
       , ($w[] | "path:" + .)
     elif has("Cmd") and has("Redirs") then
       ((.Cmd.Type? == "CallExpr") and ([ .Cmd.Args[]? | text ] | runs_scripts)) as $shell
@@ -174,7 +194,7 @@ check_bash() {
     line:*) check_command_line "${item#line:}" ;;
     path:*) check_path "${item#path:}" ;;
     script:*) check_bash "${item#script:}" $((depth + 1)) ;;
-    deny:*) block "${item#deny:}" ;;
+    ask:*) ask "${item#ask:}" ;;
     esac
   done < <(jq --raw-output0 --arg wrappers "$wrappers" "$ast_filter" <<<"$ast")
 }
@@ -197,4 +217,8 @@ Edit | MultiEdit | Write | NotebookEdit)
   ;;
 esac
 
+if ((${#asks[@]} > 0)); then
+  jq -n --arg reason "$(printf '%s\n' "${asks[@]}" | sort -u)" \
+    '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason}}'
+fi
 exit 0

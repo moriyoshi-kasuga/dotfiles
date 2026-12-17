@@ -1,8 +1,9 @@
 { lib, ... }:
 
 let
-  # permissions.deny と PreToolUse の guard の両方で使う。別名も並べる
-  guardedCommands = [
+  # permissions と PreToolUse の guard の両方で使う。別名も並べる
+  # deniedCommands は止め、askedCommands は実行前にユーザーへ確認する
+  deniedCommands = [
     # 権限昇格
     "sudo"
     "su"
@@ -22,7 +23,6 @@ let
     "nh darwin switch"
     "terraform"
     # 公開
-    "git push"
     "cargo publish"
     "cargo release"
     "cargo yank"
@@ -33,7 +33,13 @@ let
     "docker push"
     "docker image push"
     "docker compose push"
-    # GitHub への書き込み
+    # Github への書き込みで危険なもの。
+    "gh repo delete"
+    "gh secret set"
+  ];
+  askedCommands = [
+    "git push"
+    # GitHub への書き込み。書き込む gh api は guard の中で判定する
     "gh pr create"
     "gh pr new"
     "gh pr merge"
@@ -50,11 +56,9 @@ let
     "gh release new"
     "gh repo create"
     "gh repo new"
-    "gh repo delete"
     "gh gist create"
     "gh gist new"
     "gh workflow run"
-    "gh secret set"
   ];
   guardedReads = [
     ".env"
@@ -76,7 +80,8 @@ let
         pkgs.coreutils
       ];
       runtimeEnv = {
-        GUARDED_COMMANDS = lib.concatLines guardedCommands;
+        DENIED_COMMANDS = lib.concatLines deniedCommands;
+        ASKED_COMMANDS = lib.concatLines askedCommands;
         GUARDED_READS = lib.concatLines guardedReads;
         GUARDED_EDITS = lib.concatLines guardedEdits;
       };
@@ -88,9 +93,10 @@ let
     {
       programs.claude-code.settings = {
         permissions.deny =
-          map (c: "Bash(${c} *)") guardedCommands
+          map (c: "Bash(${c} *)") deniedCommands
           ++ map (g: "Read(${g})") guardedReads
           ++ map (g: "Edit(${g})") guardedEdits;
+        permissions.ask = map (c: "Bash(${c} *)") askedCommands;
 
         hooks.PreToolUse = [
           {

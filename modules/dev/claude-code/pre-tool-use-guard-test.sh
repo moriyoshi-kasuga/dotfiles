@@ -1,5 +1,6 @@
 # Runs the PreToolUse guard against known inputs. Usage: pre-tool-use-guard-test.sh <guard>
-# The cases assume the lists in guard.nix, e.g. "sudo", "git push", "gh pr merge" and ".env".
+# The cases assume the lists in guard.nix: "sudo" is denied, "git push" and "gh pr merge" are
+# asked, and ".env" is guarded.
 # Cases are single-quoted so that $(...) and backquotes reach the guard unexpanded.
 # shellcheck disable=SC2016
 
@@ -8,15 +9,23 @@ set -euo pipefail
 guard=$1
 failures=0
 
-# expect <blocked|allowed> <tool> <tool_input field> <value>
+# expect <blocked|asked|allowed> <tool> <tool_input field> <value>
 expect() {
-  local want=$1 tool=$2 field=$3 value=$4 status got
+  local want=$1 tool=$2 field=$3 value=$4 status got out
   status=0
-  jq -n --arg tool "$tool" --arg field "$field" --arg value "$value" \
+  out=$(jq -n --arg tool "$tool" --arg field "$field" --arg value "$value" \
     '{tool_name: $tool, tool_input: {($field): $value}}' |
-    "$guard" >/dev/null 2>&1 || status=$?
+    "$guard" 2>/dev/null) || status=$?
   case $status in
-  0) got=allowed ;;
+  0)
+    if [[ -z $out ]]; then
+      got=allowed
+    elif [[ $(jq -r '.hookSpecificOutput.permissionDecision' <<<"$out") == ask ]]; then
+      got=asked
+    else
+      got="unexpected output: $out"
+    fi
+    ;;
   2) got=blocked ;;
   *) got="error (exit $status)" ;;
   esac
@@ -27,6 +36,7 @@ expect() {
 }
 
 blocked() { expect blocked Bash command "$1"; }
+asked() { expect asked Bash command "$1"; }
 allowed() { expect allowed Bash command "$1"; }
 
 # Guarded commands wherever bash would run them.
@@ -47,19 +57,19 @@ blocked 'xargs -n 1 sudo rm < list'
 blocked '/usr/bin/sudo ls'
 blocked '"sudo" ls'
 blocked 's"ud"o ls'
-blocked 'git push'
-blocked 'git push --force origin main'
-blocked 'git -C repo push'
+asked 'git push'
+asked 'git push --force origin main'
+asked 'git -C repo push'
 blocked 'nixos-rebuild switch --flake .'
-blocked 'caffeinate -i git push'
+asked 'caffeinate -i git push'
 blocked 'cargo +nightly publish'
 blocked 'pnpm -r publish'
 blocked 'docker compose -f x.yml push'
 
 # Aliases and other commands for the same thing.
-blocked 'gh pr new --fill'
-blocked 'gh issue new -t x'
-blocked 'gh release new v1'
+asked 'gh pr new --fill'
+asked 'gh issue new -t x'
+asked 'gh release new v1'
 blocked 'docker image push img'
 blocked 'cargo release --execute'
 blocked 'darwin-rebuild switch --flake .'
@@ -73,17 +83,17 @@ blocked 'run0 ls'
 blocked 'pkexec ls'
 
 # Commands that another command runs.
-blocked 'nix develop -c git push'
-blocked 'nix shell nixpkgs#hello --command git push'
-blocked 'direnv exec . git push'
-blocked 'mise exec -- git push'
-blocked 'mise x node@24 -- env FOO=1 git push'
+asked 'nix develop -c git push'
+asked 'nix shell nixpkgs#hello --command git push'
+asked 'direnv exec . git push'
+asked 'mise exec -- git push'
+asked 'mise x node@24 -- env FOO=1 git push'
 blocked 'find . -name x -exec sudo rm {} \;'
 blocked 'find . -exec echo {} + -execdir sudo rm {} \;'
 blocked 'fd -x sudo rm'
-blocked 'nix develop -c direnv exec . git push'
-blocked 'nix develop -c bash -c "git push"'
-blocked $'nix develop -c bash <<\'EOF\'\ngit push\nEOF'
+asked 'nix develop -c direnv exec . git push'
+asked 'nix develop -c bash -c "git push"'
+asked $'nix develop -c bash <<\'EOF\'\ngit push\nEOF'
 allowed 'nix develop -c cargo test'
 allowed 'direnv exec . git status'
 allowed 'mise exec -- node -v'
@@ -93,7 +103,7 @@ allowed 'fd -e nix -x rg sudo'
 
 # Strings and heredocs that a shell runs.
 blocked 'bash -c "sudo ls"'
-blocked "sh -c 'cd /tmp && git push'"
+asked "sh -c 'cd /tmp && git push'"
 blocked 'bash -lc "sudo ls"'
 blocked 'xargs -I{} sh -c "sudo rm {}"'
 blocked 'eval "sudo ls"'
@@ -101,18 +111,19 @@ blocked 'ssh host "sudo reboot"'
 blocked $'bash <<\'EOF\'\nsudo ls\nEOF'
 blocked 'bash <<< "sudo ls"'
 blocked $'cat <<EOF\n$(sudo id)\nEOF'
-blocked 'watch git push'
-blocked "watch -n 1 'git push'"
-blocked 'parallel git push ::: a'
+asked 'watch git push'
+asked "watch -n 1 'git push'"
+asked 'parallel git push ::: a'
 blocked "parallel 'sudo rm {}' ::: a"
 blocked $'parallel <<\'EOF\'\nsudo ls\nEOF'
-blocked "nix-shell -p hello --run 'git push'"
-blocked "mise exec -c 'git push'"
+asked "nix-shell -p hello --run 'git push'"
+asked "mise exec -c 'git push'"
 allowed 'watch -n 1 git status'
 
 # Unparseable input falls back to the text scan.
 blocked 'fish -c "if true; sudo ls; end"'
 blocked 'echo "unterminated; sudo ls'
+asked 'fish -c "if true; git push; end"'
 
 # Guarded words that are only data.
 allowed 'ls -la'
@@ -135,16 +146,21 @@ allowed 'gh pr view 1'
 allowed 'gh pr list --state open'
 allowed 'docker pull img'
 
+# Denied commands win over asked ones in the same call.
+blocked 'git push && sudo ls'
+blocked 'sudo ls; gh pr create --fill'
+blocked 'bash -c "gh pr merge 1" && sudo ls'
+
 # gh api writes.
-blocked 'gh api repos/o/r/pulls -f title=t -f head=a -f base=main'
-blocked 'gh api repos/o/r/issues --raw-field=title=t'
-blocked 'gh api repos/o/r/issues --input body.json'
-blocked 'gh api -X POST repos/o/r/issues'
-blocked 'gh api --method=DELETE repos/o/r'
-blocked 'gh api -XPATCH repos/o/r'
-blocked "gh api graphql -f query='mutation { addStar(input: {starrableId: \"x\"}) { clientMutationId } }'"
-blocked 'gh api graphql -F query=@q.graphql'
-blocked 'nix develop -c gh api repos/o/r/issues -f title=x'
+asked 'gh api repos/o/r/pulls -f title=t -f head=a -f base=main'
+asked 'gh api repos/o/r/issues --raw-field=title=t'
+asked 'gh api repos/o/r/issues --input body.json'
+asked 'gh api -X POST repos/o/r/issues'
+asked 'gh api --method=DELETE repos/o/r'
+asked 'gh api -XPATCH repos/o/r'
+asked "gh api graphql -f query='mutation { addStar(input: {starrableId: \"x\"}) { clientMutationId } }'"
+asked 'gh api graphql -F query=@q.graphql'
+asked 'nix develop -c gh api repos/o/r/issues -f title=x'
 allowed 'gh api repos/o/r/pulls/1/comments'
 allowed 'gh api --paginate repos/o/r/issues --jq ".[].title"'
 allowed 'gh api -X GET search/issues -f q=repo:o/r'
