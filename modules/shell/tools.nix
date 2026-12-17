@@ -2,7 +2,7 @@ _:
 
 {
   flake.modules.homeManager.dev =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       home.packages = with pkgs; [
         # 最新の bash を使う
@@ -20,6 +20,8 @@ _:
 
       home.sessionVariables = {
         _ZO_EXCLUDE_DIRS = "$HOME:/tmp/*:/var/*:/nix/*:/mnt/*";
+        # 無いと macOS では ~/Library/Application Support/eza を見て、テーマが効かない
+        EZA_CONFIG_DIR = "${config.xdg.configHome}/eza";
       };
 
       home.shellAliases = {
