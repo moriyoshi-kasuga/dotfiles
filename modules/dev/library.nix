@@ -74,7 +74,7 @@ let
     {
       library.libs = [ pkgs.libiconv ];
       home.sessionVariablesExtra = ''
-        export SDKROOT="$(xcrun --show-sdk-path)"
+        export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
       '';
     };
 in
