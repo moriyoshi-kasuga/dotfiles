@@ -29,5 +29,7 @@ Darwin) target=darwin ;;
 esac
 
 cd "$(dirname "$0")"
-exec nix --extra-experimental-features 'nix-command flakes' \
-  run --inputs-from . nixpkgs#nh -- "${target}" switch ".#${name}" "$@"
+# flag では nh が中で呼ぶ nix に届かないので、環境変数で有効にする
+export NIX_CONFIG="${NIX_CONFIG-}
+extra-experimental-features = nix-command flakes"
+exec nix run --inputs-from . nixpkgs#nh -- "${target}" switch ".#${name}" "$@"
