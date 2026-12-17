@@ -23,6 +23,7 @@ return {
             ["ctrl-d"] = "half-page-down",
             ["ctrl-f"] = "preview-page-down",
             ["ctrl-b"] = "preview-page-up",
+            ["ctrl-q"] = "select-all+accept",
           },
           builtin = {
             true,
@@ -34,7 +35,6 @@ return {
           files = {
             true,
             ["alt-q"] = false,
-            ["ctrl-q"] = actions.file_sel_to_qf,
           },
         },
         winopts = {
