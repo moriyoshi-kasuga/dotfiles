@@ -16,7 +16,7 @@
 - パッケージは、書いている class の一覧に入れる（`environment.systemPackages`・`home.packages`・`homebrew.casks`）。専用の option があるものはそちらに入れる（`programs.neovim.extraPackages`・`fonts.packages`・`library.libs`）。`users.users.<user>.packages` は使わない。
 - 他の module やホストから値を受け取る option は、その値を使う module で宣言する。
 - 設定ファイルを生成する module は、生成した内容を検査する check を同じファイルに置く。
-- `lang.*` で nvim が使うもの（language server、formatter、linter、DAP adapter）は `programs.neovim.extraPackages` に、それ以外は `home.packages` に入れる。nvim が使うものを足したら `nvim-config/lua/plugins/full/` の `lsp.lua`・`format.lua`・`lint.lua`・`dap.lua`（rust は `rust.lua`）にも足す。
+- `lang.*` で nvim が使うもの（language server、formatter、linter）は `programs.neovim.extraPackages` に、それ以外は `home.packages` に入れる。nvim が使うものを足したら `nvim-config/lua/plugins/full/` の `lsp.lua`・`format.lua`・`lint.lua`（rust は `rust.lua`）にも足す。
 
 ## 方針
 
