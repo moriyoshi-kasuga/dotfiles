@@ -8,7 +8,6 @@ local prettier_filetypes = {
   "json",
   "jsonc",
   "yaml",
-  "markdown.mdx",
   "graphql",
   "handlebars",
   "javascript",
@@ -57,7 +56,6 @@ end
 return {
   {
     "stevearc/conform.nvim",
-    event = { "BufReadPre", "BufNewFile" },
     keys = {
       {
         "<leader>r",
