@@ -68,7 +68,6 @@ let
         pkgs.jq
         pkgs.shfmt
         pkgs.gnugrep
-        pkgs.gnused
         pkgs.coreutils
       ];
       runtimeEnv = {

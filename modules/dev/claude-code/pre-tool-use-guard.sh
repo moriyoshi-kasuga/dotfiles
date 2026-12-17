@@ -36,11 +36,6 @@ matches_glob() {
   return 1
 }
 
-regex_escape() {
-  # shellcheck disable=SC2001
-  sed 's/[][\.*^$+?(){}|]/\\&/g' <<<"$1"
-}
-
 # Words that may come before the command itself: assignments, wrappers and their options,
 # durations (timeout 5), and a path prefix.
 wrappers='env|command|exec|nohup|time|timeout|xargs|builtin|sudo|doas|nice|setsid|stdbuf|caffeinate'
@@ -49,27 +44,14 @@ prefix="(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|$wrappers|-[^[:space:]]+|[0-9]+[s
 # "cargo +nightly publish".
 word_sep='([[:space:]]+[-+][^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+'
 
-guarded_names=()
-guarded_patterns=()
-while IFS= read -r words; do
-  [[ -z $words ]] && continue
-  pattern=""
-  for word in $words; do
-    if [[ -z $pattern ]]; then
-      pattern=$(regex_escape "$word")
-    else
-      pattern+="$word_sep$(regex_escape "$word")"
-    fi
-  done
-  guarded_names+=("$words")
-  guarded_patterns+=("$pattern")
-done <<<"$GUARDED_COMMANDS"
+mapfile -t guarded_names < <(grep . <<<"$GUARDED_COMMANDS")
+guarded_patterns=("${guarded_names[@]// /$word_sep}")
 
 # One simple command, its words joined by single spaces.
 check_command_line() {
   local i
   for i in "${!guarded_patterns[@]}"; do
-    if grep -qE "^$prefix${guarded_patterns[i]}([[:space:]]|$)" <<<"$1"; then
+    if [[ $1 =~ ^$prefix${guarded_patterns[i]}([[:space:]]|$) ]]; then
       block "\`${guarded_names[i]}\` is not allowed."
     fi
   done
