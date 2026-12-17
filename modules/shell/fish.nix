@@ -42,7 +42,10 @@
   flake.modules.darwin.dev =
     { config, pkgs, ... }:
     {
-      programs.fish.enable = true;
+      programs.fish = {
+        enable = true;
+        useBabelfish = true;
+      };
       environment.shells = [ pkgs.fish ];
       users.users.${config.people.primaryUser}.shell = pkgs.fish;
     };
