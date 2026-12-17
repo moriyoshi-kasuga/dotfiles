@@ -57,11 +57,7 @@ if [ "${#ALL_WALLPAPERS[@]}" -eq 0 ]; then
   exit 1
 fi
 
-mapfile -t REMAINING < <(
-  printf '%s\n' "${ALL_WALLPAPERS[@]}" | while IFS= read -r wp; do
-    grep -qxF "$wp" "$CACHE_FILE" || echo "$wp"
-  done
-)
+mapfile -t REMAINING < <(printf '%s\n' "${ALL_WALLPAPERS[@]}" | grep -vxFf "$CACHE_FILE")
 
 if [ "${#REMAINING[@]}" -eq 0 ]; then
   : >"$CACHE_FILE"
