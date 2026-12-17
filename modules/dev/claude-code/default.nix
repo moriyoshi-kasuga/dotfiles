@@ -153,6 +153,10 @@ let
               }
             ];
           };
+          statusLine = {
+            type = "command";
+            command = ''${pkgs.jq}/bin/jq -r '[(.rate_limits.five_hour.used_percentage // empty | "5h \(round)%"), (.rate_limits.seven_day.used_percentage // empty | "7d \(round)%")] | join(" ")' '';
+          };
           tui = "fullscreen";
           language = "Japanese";
           env = {
