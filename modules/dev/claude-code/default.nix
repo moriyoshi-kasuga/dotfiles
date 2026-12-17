@@ -156,15 +156,6 @@ let
             ];
           };
           tui = "fullscreen";
-          bindings = [
-            {
-              context = "Scroll";
-              bindings = {
-                "ctrl+d" = "scroll:lineDown";
-                "ctrl+u" = "scroll:lineUp";
-              };
-            }
-          ];
           language = "Japanese";
           env = {
             CLAUDE_CODE_SHELL = "${pkgs.bash}/bin/bash";
