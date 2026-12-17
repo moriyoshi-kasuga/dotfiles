@@ -30,6 +30,8 @@ _:
 
         mise = {
           enable = true;
+          # shims は PATH の先頭に入り、global に設定していない nvim や stylua まで横取りする
+          globalConfig.settings.activate_shims = false;
           # TODO: https://github.com/NixOS/nixpkgs/pull/599762 が入ったら消す
           package = pkgs.mise.overrideAttrs (
             finalAttrs: old: {
