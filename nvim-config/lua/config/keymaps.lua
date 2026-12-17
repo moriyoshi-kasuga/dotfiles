@@ -77,6 +77,20 @@ map("n", "<C-w><C-l>", [[<cmd>vertical resize -5<cr>]], { desc = "Decrease windo
 map("n", "<C-w><C-k>", [[<cmd>horizontal resize +2<cr>]], { desc = "Increase window height" })
 map("n", "<C-w><C-j>", [[<cmd>horizontal resize -2<cr>]], { desc = "Decrease window height" })
 
+-- cwd の下で前回最後に開いていたファイルを開き直す。v:oldfiles は shada が新しい順に保存している
+map("n", "<leader>o", function()
+  local cwd = vim.fs.normalize(vim.fn.getcwd()) .. "/"
+  local cur = vim.api.nvim_buf_get_name(0)
+  for _, f in ipairs(vim.v.oldfiles) do
+    f = vim.fs.normalize(f)
+    if f ~= cur and vim.startswith(f, cwd) and vim.uv.fs_stat(f) then
+      vim.cmd.edit(vim.fn.fnameescape(f))
+      return
+    end
+  end
+  vim.notify("No recent file in cwd", vim.log.levels.WARN)
+end, { desc = "Open Last File in cwd" })
+
 local function uuidv7()
   local t = vim.uv.clock_gettime("realtime")
   ---@diagnostic disable-next-line: need-check-nil
