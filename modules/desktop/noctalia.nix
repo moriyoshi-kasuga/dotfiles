@@ -122,6 +122,17 @@ let
             media = false;
           };
 
+          idle.behavior = {
+            lock = {
+              timeout = 1800;
+              action = "lock";
+            };
+            screen-off = {
+              timeout = 1860;
+              action = "screen_off";
+            };
+          };
+
           theme = {
             source = "custom";
             custom_palette = paletteName;
