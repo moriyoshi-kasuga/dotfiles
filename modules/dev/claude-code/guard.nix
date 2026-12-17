@@ -15,6 +15,11 @@ let
     "nixos-rebuild test"
     "darwin-rebuild switch"
     "darwin-rebuild activate"
+    "nh os switch"
+    "nh os boot"
+    "nh os test"
+    "nh os rollback"
+    "nh darwin switch"
     "terraform"
     # 公開
     "git push"
