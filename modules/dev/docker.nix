@@ -16,8 +16,6 @@ let
       dce = "docker compose exec";
       dcl = "docker compose logs";
       dcd = "docker compose down";
-      dcs = "docker compose stop";
-      dcb = "docker compose build";
       dcbnc = "docker compose build --no-cache";
     };
 

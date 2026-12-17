@@ -48,14 +48,12 @@ _:
 
       home.packages = with pkgs; [
         gh
-        git-filter-repo
         prek
       ];
 
       home.shellAliases = {
         g = "git";
         gb = "git branch";
-        gbd = "git branch -d";
         gcm = "git commit -m";
         gc = "git switch";
         gcb = "git switch -c";
