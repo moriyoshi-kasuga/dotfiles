@@ -46,6 +46,7 @@ local formatters_by_ft = {
   python = { "ruff_format" },
   markdown = { "rumdl" },
   elm = { "elm_format" },
+  java = { "google-java-format" },
   svelte = { "prettier" },
   astro = { "prettier" },
 }

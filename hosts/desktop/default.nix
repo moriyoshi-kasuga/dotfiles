@@ -87,6 +87,7 @@ in
             home."lang.elm"
             home."lang.go"
             home."lang.haskell"
+            home."lang.java"
             home."lang.just"
             home."lang.lua"
             home."lang.markdown"

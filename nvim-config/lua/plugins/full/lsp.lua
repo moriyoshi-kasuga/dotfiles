@@ -32,6 +32,7 @@ return {
         "nixd",
         "lua_ls",
         "hls",
+        "jdtls",
 
         "bashls",
         "jsonls",
