@@ -27,6 +27,23 @@ git の設定がこのファイルを include しており、ファイルが無�
 	email = you@example.com
 ```
 
+### Claude Code が書き込める GitHub リポジトリ
+
+Claude Code の guard は、許可したリポジトリへの GitHub の書き込み（`gh pr create -R owner/repo`、`git push` など）だけを確認なしで通します。
+公開してよいリポジトリは `modules/dev/claude-code/guard.nix` の `allowedRepos` に書きます。
+非公開のリポジトリは `/etc/claude-code/allowed-repos` に書きます。
+このファイルとディレクトリは root 所有にします。Claude Code から書き換えられないようにするためです。
+
+```sh
+sudo install -d -m 755 -o root -g root /etc/claude-code
+sudo install -m 644 -o root -g root /dev/stdin /etc/claude-code/allowed-repos <<'EOF'
+your-org/your-repo
+EOF
+```
+
+1行に1つの `owner/repo` を書きます。大文字と小文字は区別せず、`#` から行末はコメントです。
+ファイルが無ければ `allowedRepos` だけを使います。
+
 ## Apply
 
 初回は `init.sh` で適用します。nh を flake.lock の nixpkgs から借りて動かします。
