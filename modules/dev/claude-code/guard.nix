@@ -37,14 +37,68 @@ let
     "gh repo delete"
     "gh secret set"
   ];
-  askedCommands = [
-    # GitHub への書き込みで、許可したリポジトリでも確認するもの
-    "gh pr merge"
-    # リポジトリに紐づかない書き込み
-    "gh repo create"
-    "gh repo new"
-    "gh gist create"
-    "gh gist new"
+  # gh は repoCommands・deniedCommands と ghReadCommands 以外をすべて確認する。
+  # 書き込みを列挙する代わりに読み取りを列挙するので、gh に増えたサブコマンドも確認になる
+  askedCommands = [ ];
+  # 確認せずに通す gh。リポジトリにも手元の設定にも書き込まないもの
+  ghReadCommands = [
+    "gh pr list"
+    "gh pr status"
+    "gh pr checks"
+    "gh pr diff"
+    "gh pr view"
+    # 手元のリポジトリに branch を作るだけ
+    "gh pr checkout"
+    "gh issue list"
+    "gh issue status"
+    "gh issue view"
+    "gh label list"
+    "gh release list"
+    "gh release view"
+    "gh release download"
+    "gh release verify"
+    "gh release verify-asset"
+    "gh run list"
+    "gh run view"
+    "gh run watch"
+    "gh run download"
+    "gh workflow list"
+    "gh workflow view"
+    "gh repo list"
+    "gh repo view"
+    "gh repo clone"
+    "gh repo read-dir"
+    "gh repo read-file"
+    "gh repo gitignore"
+    "gh repo license"
+    "gh search"
+    "gh browse"
+    "gh status"
+    "gh org list"
+    "gh variable list"
+    "gh variable get"
+    "gh secret list"
+    "gh cache list"
+    "gh gist list"
+    "gh gist view"
+    "gh gist clone"
+    "gh project list"
+    "gh project view"
+    "gh project field-list"
+    "gh project item-list"
+    "gh ruleset"
+    "gh attestation verify"
+    "gh auth status"
+    "gh extension list"
+    "gh extension search"
+    "gh alias list"
+    "gh config get"
+    "gh config list"
+    "gh help"
+    "gh version"
+    "gh completion"
+    # 書き込むかどうかは guard の中で判定する
+    "gh api"
   ];
   # 許可したリポジトリへの書き込みだけを通すもの。-R owner/repo がなければ止め、
   # 許可していないリポジトリなら確認する。git push と gh api は guard の中で判定する
@@ -98,6 +152,7 @@ let
         DENIED_COMMANDS = lib.concatLines deniedCommands;
         ASKED_COMMANDS = lib.concatLines askedCommands;
         REPO_COMMANDS = lib.concatLines repoCommands;
+        GH_READ_COMMANDS = lib.concatLines ghReadCommands;
         ALLOWED_REPOS = lib.concatLines allowedRepos;
         ALLOWED_REPOS_FILE = allowedReposFile;
         GUARDED_READS = lib.concatLines guardedReads;

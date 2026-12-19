@@ -1,6 +1,6 @@
 # Runs the PreToolUse guard against known inputs. Usage: pre-tool-use-guard-test.sh <guard>
-# The cases assume the lists in guard.nix: "sudo" is denied, "gh pr merge" is asked, "gh pr
-# create" needs -R, and ".env" is guarded. The allowed repositories are the ones the check passes:
+# The cases assume the lists in guard.nix: "sudo" is denied, "gh pr view" is a gh read, "gh pr
+# create" needs -R, any other gh asks, and ".env" is guarded. The allowed repositories are the ones the check passes:
 # owner/public in ALLOWED_REPOS and Owner/Private in ALLOWED_REPOS_FILE.
 # Cases are single-quoted so that $(...) and backquotes reach the guard unexpanded.
 # shellcheck disable=SC2016
@@ -220,6 +220,26 @@ asked 'GH_HOST=ghe.example.com gh pr create -R owner/public'
 asked 'gh pr create -R "$repo"'
 asked 'gh pr merge 1 -R owner/public'
 asked 'gh repo create x --private'
+asked 'gh issue delete 1 -R owner/public --yes'
+asked 'gh issue reopen 1 -R owner/public'
+asked 'gh release delete v1 -R owner/public'
+asked 'gh label create bug -R owner/public'
+asked 'gh run rerun 1 -R owner/public'
+asked 'gh project item-add 1 --owner o --url x'
+asked "gh alias set co 'pr create'"
+asked 'gh extension install o/gh-x'
+allowed 'gh issue view 1 -R owner/public'
+allowed 'gh run view 1'
+allowed 'gh search issues --repo owner/public x'
+allowed 'gh pr create --help'
+allowed 'gh newcommand --help'
+allowed 'nix develop -c gh pr view 1'
+asked 'gh newcommand do'
+asked 'gh auth token'
+asked 'gh co 1'
+asked 'gh'
+asked 'nix develop -c gh secret delete X'
+asked 'fish -c "if true; gh pr view 1; end"'
 blocked 'gh pr merge 1 -R owner/public; gh pr create'
 asked 'fish -c "if true; gh pr create -R owner/public; end"'
 

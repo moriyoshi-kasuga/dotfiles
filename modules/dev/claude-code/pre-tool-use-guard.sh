@@ -10,6 +10,9 @@
 # commands that another command runs (nix develop -c, find -exec) are checked as commands too.
 # If parsing fails, the command is scanned as plain text instead.
 #
+# Any other gh command asks unless GH_READ_COMMANDS lists it or it only asks for --help, so gh
+# subcommands added later ask too.
+#
 # Writes to GitHub go through without asking only for the allowed repositories (ALLOWED_REPOS and
 # the owner/repo lines of ALLOWED_REPOS_FILE). The target must be spelled out, not taken from the
 # current directory, wherever the command allows it:
@@ -70,6 +73,8 @@ mapfile -t asked_names < <(grep . <<<"$ASKED_COMMANDS")
 asked_patterns=("${asked_names[@]// /$word_sep}")
 mapfile -t repo_names < <(grep . <<<"$REPO_COMMANDS")
 repo_patterns=("${repo_names[@]// /$word_sep}")
+mapfile -t gh_read_names < <(grep . <<<"$GH_READ_COMMANDS")
+gh_read_patterns=("${gh_read_names[@]// /$word_sep}")
 push_pattern="git${word_sep}push"
 
 # Lowercase owner/repo lines. The file is optional and kept out of the Nix store.
@@ -104,6 +109,7 @@ check_repo_command() {
   local name=$2 w i repo url
   local -a words targets=() urls=()
   read -ra words <<<"$1"
+  if [[ " $1 " == *" --help "* ]]; then return; fi
   github_write=1
   for ((i = 0; i < ${#words[@]}; i++)); do
     w=${words[i]}
@@ -248,11 +254,19 @@ check_command_line() {
       ask "\`${asked_names[i]}\` needs the user's confirmation."
     fi
   done
+  local known=0
   for i in "${!repo_patterns[@]}"; do
     if [[ $1 =~ ^$prefix${repo_patterns[i]}([[:space:]]|$) ]]; then
       check_repo_command "$1" "${repo_names[i]}"
+      known=1
     fi
   done
+  for i in "${!gh_read_patterns[@]}"; do
+    if [[ $1 =~ ^$prefix${gh_read_patterns[i]}([[:space:]]|$) ]]; then known=1; fi
+  done
+  if [[ $1 =~ ^${prefix}gh([[:space:]]|$) ]] && ((!known)) && [[ " $1 " != *" --help "* ]]; then
+    ask "\`gh\` commands other than the known read-only ones need the user's confirmation."
+  fi
   if [[ $1 =~ ^$prefix$push_pattern([[:space:]]|$) ]]; then
     push_lines+=("$1")
   fi
@@ -283,12 +297,10 @@ scan_text() {
       ask "\`${asked_names[i]}\` needs the user's confirmation."
     fi
   done
-  # Without a parse, the target of a GitHub write is unknown.
-  for i in "${!repo_patterns[@]}"; do
-    if grep -qE "$start$prefix${repo_patterns[i]}([[:space:]]|$|[;&|)\`\"'])" <<<"$cmd"; then
-      ask "\`${repo_names[i]}\` needs the user's confirmation."
-    fi
-  done
+  # Without a parse, whether gh writes and where is unknown.
+  if grep -qE "$start${prefix}gh([[:space:]]|$|[;&|)\`\"'])" <<<"$cmd"; then
+    ask "\`gh\` needs the user's confirmation."
+  fi
   if grep -qE "$start$prefix$push_pattern([[:space:]]|$|[;&|)\`\"'])" <<<"$cmd"; then
     ask "\`git push\` needs the user's confirmation."
   fi
