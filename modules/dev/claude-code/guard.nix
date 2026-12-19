@@ -38,11 +38,19 @@ let
     "gh secret set"
   ];
   askedCommands = [
-    "git push"
-    # GitHub への書き込み。書き込む gh api は guard の中で判定する
+    # GitHub への書き込みで、許可したリポジトリでも確認するもの
+    "gh pr merge"
+    # リポジトリに紐づかない書き込み
+    "gh repo create"
+    "gh repo new"
+    "gh gist create"
+    "gh gist new"
+  ];
+  # 許可したリポジトリへの書き込みだけを通すもの。-R owner/repo がなければ止め、
+  # 許可していないリポジトリなら確認する。git push と gh api は guard の中で判定する
+  repoCommands = [
     "gh pr create"
     "gh pr new"
-    "gh pr merge"
     "gh pr comment"
     "gh pr review"
     "gh pr close"
@@ -54,12 +62,14 @@ let
     "gh issue edit"
     "gh release create"
     "gh release new"
-    "gh repo create"
-    "gh repo new"
-    "gh gist create"
-    "gh gist new"
     "gh workflow run"
   ];
+  # 公開してよいリポジトリだけを書く。非公開のものは allowedReposFile に書く
+  allowedRepos = [
+    "moriyoshi-kasuga/dotfiles"
+  ];
+  # root 所有（644）で手で置く。1行に1つの owner/repo を書き、# から行末はコメント
+  allowedReposFile = "/etc/claude-code/allowed-repos";
   guardedReads = [
     ".env"
     ".env.*"
@@ -71,6 +81,10 @@ let
 
   mkGuard =
     pkgs:
+    {
+      allowedRepos,
+      allowedReposFile,
+    }:
     pkgs.writeShellApplication {
       name = "claude-pre-tool-use-guard";
       runtimeInputs = [
@@ -78,10 +92,14 @@ let
         pkgs.shfmt
         pkgs.gnugrep
         pkgs.coreutils
+        pkgs.git
       ];
       runtimeEnv = {
         DENIED_COMMANDS = lib.concatLines deniedCommands;
         ASKED_COMMANDS = lib.concatLines askedCommands;
+        REPO_COMMANDS = lib.concatLines repoCommands;
+        ALLOWED_REPOS = lib.concatLines allowedRepos;
+        ALLOWED_REPOS_FILE = allowedReposFile;
         GUARDED_READS = lib.concatLines guardedReads;
         GUARDED_EDITS = lib.concatLines guardedEdits;
       };
@@ -104,7 +122,7 @@ let
             hooks = [
               {
                 type = "command";
-                command = lib.getExe (mkGuard pkgs);
+                command = lib.getExe (mkGuard pkgs { inherit allowedRepos allowedReposFile; });
               }
             ];
           }
@@ -116,10 +134,28 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      checks.claude-guard = pkgs.runCommand "claude-guard" { nativeBuildInputs = [ pkgs.jq ]; } ''
-        bash ${./pre-tool-use-guard-test.sh} ${lib.getExe (mkGuard pkgs)}
-        touch "$out"
-      '';
+      # 許可するリポジトリは test 用のものに差し替える
+      checks.claude-guard =
+        let
+          guard = mkGuard pkgs {
+            allowedRepos = [ "owner/public" ];
+            allowedReposFile = pkgs.writeText "allowed-repos" ''
+              # private ones
+              Owner/Private  # case does not matter
+            '';
+          };
+        in
+        pkgs.runCommand "claude-guard"
+          {
+            nativeBuildInputs = [
+              pkgs.jq
+              pkgs.git
+            ];
+          }
+          ''
+            bash ${./pre-tool-use-guard-test.sh} ${lib.getExe guard}
+            touch "$out"
+          '';
     };
 
   flake.modules.nixos."claude-code".people.home.imports = [ home ];
