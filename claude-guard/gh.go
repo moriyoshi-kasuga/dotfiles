@@ -42,11 +42,13 @@ func (g *guard) checkRepoWrite(w []arg, name string) {
 		}
 	}
 	if len(repos) == 0 {
-		g.v.block("`%s` must name its repository with `-R owner/repo` instead of relying on the current directory.", name)
+		g.v.block("`%s` must name its repository with a literal `-R owner/repo` instead of relying on the current directory. Write the literal string in every call, even when calling `gh` many times: a variable or command substitution in `-R` cannot be checked and asks the user.", name)
 		return
 	}
 	for _, r := range repos {
-		if r.dynamic() || !g.cfg.repoAllowed(string(r)) {
+		if r.dynamic() {
+			g.v.ask("`%s` on `%s` needs the user's confirmation (write `-R owner/repo` as a literal string so that it can be checked).", name, r)
+		} else if !g.cfg.repoAllowed(string(r)) {
 			g.v.ask("`%s` on `%s` needs the user's confirmation (not an allowed repository).", name, r)
 		}
 	}
