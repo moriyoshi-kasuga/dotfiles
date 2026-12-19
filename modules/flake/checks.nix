@@ -16,6 +16,7 @@
         stylua
         shellcheck
         fish
+        go
       ];
 
       mkLint =
@@ -47,6 +48,14 @@
           treefmt --fail-on-change --no-cache --walk filesystem --tree-root "$TMPDIR/src"
         '';
         stylua = mkLint "stylua" "stylua --check nvim-config modules";
+        # go vet と test は claude-guard のビルドで走る
+        gofmt = mkLint "gofmt" ''
+          unformatted=$(gofmt -l claude-guard)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt が必要: $unformatted"
+            exit 1
+          fi
+        '';
         # writeShellApplication の shellcheck は eval-configs では走らない
         shellcheck = mkLint "shellcheck" ''
           shellcheck --shell=bash init.sh
