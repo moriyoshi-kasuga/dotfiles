@@ -23,7 +23,8 @@
 - `flake.modules.<class>.<aspect>` を直接書く dendritic pattern と import-tree を土台にする。重複を減らす let や小さな helper は、使う module の中や近くに置くなら自由に使ってよい。複数の host や module にまたがる wrapper や mkHost のような仕組みは、入れる前にユーザーに相談する。
 - 構成の改善は、まず module の置き場所、aspect の切り方、host の import、設定の中身で解決する。
 - README には最新の構成だけを書く。移行の手順や以前の構成はチャットで伝える。
-- commit と switch はユーザーがする。
+- commitは基本しない。commitを指示されたらcommitを行う。
+- switchはユーザーが行う。
 
 ## 検証
 
