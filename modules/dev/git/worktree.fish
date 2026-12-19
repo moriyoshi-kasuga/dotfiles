@@ -18,7 +18,7 @@ end
 function __ja_worktree_path
   set -l base (__ja_base_path)
   set -l safe_name (string replace -a '/' '-' -- $argv[1])
-  echo "$base@$safe_name"
+  echo "$base.worktrees/$safe_name"
 end
 
 function __ja_find_worktree --description "Print the path of the worktree that has <branch> checked out"
@@ -43,7 +43,7 @@ function __ja_branch_at --description "Print the branch checked out in the workt
   return 1
 end
 
-function __ja_resolve_worktree --description "Path for <branch>: its actual worktree, else the conventional base@<name>"
+function __ja_resolve_worktree --description "Path for <branch>: its actual worktree, else the conventional base.worktrees/<name>"
   # worktree を作った後に branch が rename されうるので、決まった path は fallback
   __ja_find_worktree $argv[1]; or __ja_worktree_path $argv[1]
 end

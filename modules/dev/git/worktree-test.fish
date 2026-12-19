@@ -47,11 +47,11 @@ ja ls 2>/dev/null; and fail "ja outside a repository succeeded"
 # new: 新しい branch と、base からもう一度同じ branch
 new_repo new
 ja new feat/a
-test (pwd) = $repo@feat-a; or fail "new: not in $repo@feat-a"
+test (pwd) = $repo.worktrees/feat-a; or fail "new: not in $repo.worktrees/feat-a"
 test (git branch --show-current) = feat/a; or fail "new: not on feat/a"
 ja home
 ja new feat/a
-test (pwd) = $repo@feat-a; or fail "new: existing worktree not reused"
+test (pwd) = $repo.worktrees/feat-a; or fail "new: existing worktree not reused"
 
 # new: worktree の無い local branch、origin だけの branch、--base
 ja home
@@ -69,20 +69,20 @@ ja new from-base --base HEAD~1
 test (git rev-parse HEAD) = (git rev-parse main~1); or fail "new --base: wrong start point"
 ja home
 ja new 'bad..name' 2>/dev/null; and fail "new: invalid branch name accepted"
-test -e $repo@bad..name; and fail "new: worktree created for an invalid name"
+test -e $repo.worktrees/bad..name; and fail "new: worktree created for an invalid name"
 
 # mv: path、branch、.git/worktrees の id が新しい名前になる
 new_repo mv
 ja new feat/a
 commit_file a
 ja mv feat/b
-test (pwd) = $repo@feat-b; or fail "mv: not in $repo@feat-b"
+test (pwd) = $repo.worktrees/feat-b; or fail "mv: not in $repo.worktrees/feat-b"
 test (git branch --show-current) = feat/b; or fail "mv: branch not renamed"
 has_branch feat/a; and fail "mv: old branch left behind"
-test -e $repo@feat-a; and fail "mv: old path left behind"
-string match -q '*/worktrees/repo@feat-b' (git rev-parse --git-dir); or fail "mv: admin dir not renamed"
+test -e $repo.worktrees/feat-a; and fail "mv: old path left behind"
+string match -q '*/worktrees/feat-b' (git rev-parse --git-dir); or fail "mv: admin dir not renamed"
 git worktree prune
-contains -- "worktree $repo@feat-b" (git worktree list --porcelain); or fail "mv: worktree lost after prune"
+contains -- "worktree $repo.worktrees/feat-b" (git worktree list --porcelain); or fail "mv: worktree lost after prune"
 ja home
 git branch taken
 ja new feat/c
@@ -96,7 +96,7 @@ commit_file topic
 echo changed >topic
 echo new >untracked
 ja extract
-test (pwd) = $repo@topic; or fail "extract: not in $repo@topic"
+test (pwd) = $repo.worktrees/topic; or fail "extract: not in $repo.worktrees/topic"
 test (cat topic) = changed; or fail "extract: modification not carried"
 test -e untracked; or fail "extract: untracked file not carried"
 test (git -C $repo branch --show-current) = main; or fail "extract: base not back on main"
@@ -110,7 +110,7 @@ commit_file feat
 ja home
 commit_file on-main
 echo dirty >on-main
-cd $repo@feat
+cd $repo.worktrees/feat
 set -l before (git -C $repo rev-parse main)
 ja land 2>/dev/null; and fail "land: succeeded with a dirty base"
 test (git -C $repo rev-parse main) = $before; or fail "land: moved main despite a dirty base"
@@ -119,7 +119,7 @@ ja land -d
 test (pwd) = $repo; or fail "land -d: not back in base"
 test -e $repo/feat; or fail "land: main does not contain the branch"
 test (git rev-parse main~1) = $before; or fail "land: history is not linear on top of main"
-test -e $repo@feat; and fail "land -d: worktree left behind"
+test -e $repo.worktrees/feat; and fail "land -d: worktree left behind"
 has_branch feat; and fail "land -d: branch left behind"
 
 # del: base から名前で消す、今の worktree を消す
@@ -127,12 +127,12 @@ new_repo del
 ja new by-name
 ja home
 ja del by-name --branch
-test -e $repo@by-name; and fail "del: worktree left behind"
+test -e $repo.worktrees/by-name; and fail "del: worktree left behind"
 has_branch by-name; and fail "del --branch: branch left behind"
 ja new current
 ja del
 test (pwd) = $repo; or fail "del: not back in base"
-test -e $repo@current; and fail "del: current worktree left behind"
+test -e $repo.worktrees/current; and fail "del: current worktree left behind"
 has_branch current; or fail "del: deleted the branch without --branch"
 
 # clean: merge 済み・squash 済み・remote から消えた branch は消し、未 merge と dirty は残す
@@ -147,23 +147,23 @@ git merge -q --squash squashed
 git commit -qm squashed
 git merge -q --no-edit dirty
 git push -q origin main
-cd $repo@gone
+cd $repo.worktrees/gone
 git push -q -u origin gone
 git push -q origin --delete gone
 ja home
-echo changed >$repo@dirty/dirty
+echo changed >$repo.worktrees/dirty/dirty
 
 ja clean -n >/dev/null
 for branch in merged squashed gone
-  test -e $repo@$branch; or fail "clean -n: removed $branch"
+  test -e $repo.worktrees/$branch; or fail "clean -n: removed $branch"
 end
 ja clean --branch >/dev/null
 for branch in merged squashed gone
-  test -e $repo@$branch; and fail "clean: kept the $branch worktree"
+  test -e $repo.worktrees/$branch; and fail "clean: kept the $branch worktree"
   has_branch $branch; and fail "clean --branch: kept the $branch branch"
 end
-test -e $repo@unmerged; or fail "clean: removed an unmerged worktree"
-test -e $repo@dirty; or fail "clean: removed a worktree with uncommitted changes"
+test -e $repo.worktrees/unmerged; or fail "clean: removed an unmerged worktree"
+test -e $repo.worktrees/dirty; or fail "clean: removed a worktree with uncommitted changes"
 
 if test $failures -gt 0
   echo "$failures ja check(s) failed" >&2
