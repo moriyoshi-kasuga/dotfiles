@@ -71,6 +71,15 @@ ja home
 ja new 'bad..name' 2>/dev/null; and fail "new: invalid branch name accepted"
 test -e $repo.worktrees/bad..name; and fail "new: worktree created for an invalid name"
 
+# new --print: stdout は path だけで、既存の worktree でも同じ path を出す
+new_repo print
+set -l printed (ja new feat/p --base HEAD --print 2>/dev/null)
+test "$printed" = $repo.worktrees/feat-p; or fail "new --print: printed '$printed'"
+test (git -C $repo.worktrees/feat-p branch --show-current) = feat/p; or fail "new --print: not on feat/p"
+ja home
+set printed (ja new feat/p -p 2>/dev/null)
+test "$printed" = $repo.worktrees/feat-p; or fail "new --print: existing worktree printed '$printed'"
+
 # mv: path、branch、.git/worktrees の id が新しい名前になる
 new_repo mv
 ja new feat/a

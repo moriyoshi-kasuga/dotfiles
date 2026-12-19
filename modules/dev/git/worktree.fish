@@ -144,8 +144,17 @@ function __ja_parent_branch
 end
 
 function __ja_new
-  argparse 'b/base=' -- $argv
+  argparse 'b/base=' 'p/print' -- $argv
   or return 1
+
+  # --print は cd できない呼び出し元 (Claude Code の hook など) 向け。git の出力は stderr に回し、stdout には path だけを出す
+  if set -q _flag_print
+    set -l opts
+    set -q _flag_base; and set opts --base $_flag_base
+    __ja_new $opts $argv >&2; or return 1
+    git rev-parse --show-toplevel
+    return
+  end
 
   set -l branch_name $argv[1]
   if test -z "$branch_name"
@@ -515,6 +524,7 @@ function __ja_usage
   echo "  (none), -h, --help    Show this help"
   echo "  new [name] [-b base]  cd to the worktree for a branch, creating it from a local"
   echo "                        branch, origin/<name>, or a new branch (default: wip-<random>)"
+  echo "                        (-p: print the worktree path to stdout)"
   echo "  pr <num|url>          Checkout GitHub PR as worktree (needs gh)"
   echo "  extract               Extract current branch (and its uncommitted changes) to worktree"
   echo "  mv <name>             Rename current worktree + branch"
@@ -616,6 +626,7 @@ complete -c ja -f -n __fish_use_subcommand -a clean -d "Remove merged worktrees"
 complete -c ja -f -n "__fish_seen_subcommand_from new; and __fish_is_nth_token 2" -a "(__ja_complete_new)"
 complete -c ja -f -n "__fish_seen_subcommand_from cd del; and __fish_is_nth_token 2" -a "(__ja_complete_worktrees)"
 complete -c ja -f -n "__fish_seen_subcommand_from mv; and __fish_is_nth_token 2" -a "(git branch --show-current 2>/dev/null)" -d "Current branch"
+complete -c ja -f -n "__fish_seen_subcommand_from new" -s p -l print -d "Print the worktree path to stdout"
 complete -c ja -n "__fish_seen_subcommand_from new" -s b -l base -d "Base ref to branch from (default: HEAD)" -rfa "(__ja_complete_all_refs)"
 complete -c ja -f -n "__fish_seen_subcommand_from land" -s d -l delete -d "Delete the worktree and branch after landing"
 complete -c ja -f -n "__fish_seen_subcommand_from del" -s f -l force -d "Remove even with uncommitted changes"
