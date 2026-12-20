@@ -46,6 +46,8 @@
   },
   "gh": {
     "reads": [
+      "gh --help",
+      "gh --version",
       "gh pr list",
       "gh pr status",
       "gh pr checks",

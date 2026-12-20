@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"regexp"
 	"strings"
 )
 
@@ -56,12 +57,31 @@ func (g *guard) checkBash(command string) {
 	for _, p := range g.pushes {
 		g.checkPush(p)
 	}
-	if len(g.pushes) > 0 && (g.dirChanged || strings.Contains(command, "GIT_")) {
+	if len(g.pushes) > 0 && (g.dirChanged || redirectsGit(command)) {
 		g.v.ask("`git push` that may run in another directory or with GIT_* variables needs the user's confirmation.")
 	}
 	if g.githubWrite && strings.Contains(command, "GH_HOST") {
 		g.v.ask("A GitHub write with `GH_HOST` needs the user's confirmation.")
 	}
+}
+
+var (
+	gitVarRe = regexp.MustCompile(`GIT_[A-Za-z0-9_]*`)
+	// GIT_* variables that do not change which repository git uses or where it pushes.
+	gitHarmlessVars = set("GIT_EDITOR", "GIT_SEQUENCE_EDITOR", "GIT_PAGER", "GIT_TERMINAL_PROMPT",
+		"GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_AUTHOR_DATE",
+		"GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL", "GIT_COMMITTER_DATE")
+)
+
+// redirectsGit reports whether command mentions a GIT_* variable that may change where git
+// push goes (GIT_DIR, GIT_CONFIG_*, GIT_SSH_COMMAND). Unknown ones count as well.
+func redirectsGit(command string) bool {
+	for _, name := range gitVarRe.FindAllString(command, -1) {
+		if !gitHarmlessVars[name] {
+			return true
+		}
+	}
+	return false
 }
 
 var dirChangers = set("cd", "pushd", "popd", "direnv")

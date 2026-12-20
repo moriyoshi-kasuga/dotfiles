@@ -61,6 +61,8 @@ let
     # gh api は GET と HEAD だけを通し、graphql を含むほかはすべて確認する
     # 確認せずに通す gh。リポジトリにも手元の設定にも書き込まず、token も表示しないもの
     gh.reads = [
+      "gh --help"
+      "gh --version"
       "gh pr list"
       "gh pr status"
       "gh pr checks"
