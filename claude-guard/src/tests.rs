@@ -1,0 +1,337 @@
+use std::collections::HashMap;
+use std::path::Path;
+use std::process::Command;
+
+use tempfile::TempDir;
+
+use crate::config::Config;
+use crate::guard::check;
+
+const BLOCK: &str = "block";
+const ASK: &str = "ask";
+const ALLOW: &str = "allow";
+
+/// owner/public is allowed here, and Owner/Private in testdata/allowed-repos.
+fn config() -> Config {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/allowed-repos");
+    let json = serde_json::json!({ "allowedRepos": ["owner/public"], "allowedReposFile": file });
+    Config::parse(&json.to_string()).unwrap()
+}
+
+fn decide(cfg: &Config, tool: &str, field: &str, value: &str, cwd: &str) -> (&'static str, String) {
+    let input = serde_json::json!({"tool_name": tool, "cwd": cwd, "tool_input": {field: value}});
+    let v = check(cfg, &input.to_string()).unwrap();
+    if !v.blocks.is_empty() {
+        (BLOCK, v.blocks.into_iter().collect::<Vec<_>>().join("; "))
+    } else if !v.asks.is_empty() {
+        (ASK, v.asks.into_iter().collect::<Vec<_>>().join("; "))
+    } else {
+        (ALLOW, String::new())
+    }
+}
+
+/// git repositories with remotes, by name, for the cwd of git push cases.
+fn repos(dir: &TempDir) -> HashMap<&'static str, String> {
+    let setup: &[(&str, &[&[&str]])] = &[
+        (
+            "allowed",
+            &[
+                &["remote", "add", "origin", "git@github.com:owner/public.git"],
+                &[
+                    "remote",
+                    "add",
+                    "backup",
+                    "https://github.com/Owner/Private",
+                ],
+            ],
+        ),
+        (
+            "mixed",
+            &[
+                &[
+                    "remote",
+                    "add",
+                    "origin",
+                    "https://github.com/owner/public.git",
+                ],
+                &[
+                    "remote",
+                    "add",
+                    "upstream",
+                    "https://github.com/other/repo.git",
+                ],
+            ],
+        ),
+        (
+            "rewritten",
+            &[
+                &["remote", "add", "origin", "git@github.com:owner/public.git"],
+                &[
+                    "config",
+                    "remote.origin.pushurl",
+                    "git@github.com:other/repo.git",
+                ],
+            ],
+        ),
+        ("none", &[]),
+    ];
+    let mut out = HashMap::new();
+    for (name, cmds) in setup {
+        let repo = dir.path().join(name).to_string_lossy().into_owned();
+        let init: &[&str] = &["init", "-q", &repo];
+        for args in std::iter::once(init).chain(cmds.iter().copied()) {
+            let mut c = Command::new("git");
+            if args[0] != "init" {
+                c.args(["-C", &repo]);
+            }
+            let res = c.args(args).output().unwrap();
+            assert!(
+                res.status.success(),
+                "git {args:?}: {}",
+                String::from_utf8_lossy(&res.stderr)
+            );
+        }
+        out.insert(*name, repo);
+    }
+    out
+}
+
+#[test]
+fn bash() {
+    // The guard runs git with the environment it gets; keep the user's git config out. HOME is
+    // where the repositories are, for `cd ~/allowed`.
+    // SAFETY: the only test that runs processes, and nothing else reads these variables.
+    let dir = TempDir::new().unwrap();
+    unsafe {
+        std::env::set_var("HOME", dir.path());
+        std::env::set_var("GIT_CONFIG_NOSYSTEM", "1");
+        std::env::set_var("GIT_CONFIG_GLOBAL", "/dev/null");
+    }
+    let cfg = config();
+    let repos = repos(&dir);
+    let mut failed = Vec::new();
+    for (want, repo, cmd) in BASH_CASES {
+        // {name} in a case stands for the absolute path of the repository.
+        let mut cmd = cmd.to_string();
+        for (name, path) in &repos {
+            cmd = cmd.replace(&format!("{{{name}}}"), path);
+        }
+        let cwd = repos.get(repo).map_or("", String::as_str);
+        let (got, why) = decide(&cfg, "Bash", "command", &cmd, cwd);
+        if got != *want {
+            failed.push(format!(
+                "want {want}, got {got} ({why}): {cmd} (repo {repo:?})"
+            ));
+        }
+    }
+    assert!(failed.is_empty(), "\n{}", failed.join("\n"));
+}
+
+#[test]
+fn other_tools() {
+    let (got, _) = decide(&config(), "Read", "file_path", "/work/.env", "");
+    assert_eq!(got, ALLOW);
+}
+
+#[test]
+fn bad_input() {
+    assert!(check(&config(), "not json").is_err());
+    assert!(Config::parse(r#"{"allowedRepos": [], "paths": {}}"#).is_err());
+}
+
+/// Cases for Bash commands. The repo is the cwd, a name of `repos`; "" leaves it unknown.
+const BASH_CASES: &[(&str, &str, &str)] = &[
+    // gh and git push wherever bash would run them.
+    (ASK, "", "gh repo create x --private"),
+    (ASK, "", "ls; gh repo create x"),
+    (ASK, "", "echo hi | gh repo create x"),
+    (ASK, "", "(gh repo create x)"),
+    (ASK, "", "if true; then gh repo create x; fi"),
+    (ASK, "", "echo $(gh repo create x)"),
+    (ASK, "", "echo `gh repo create x`"),
+    (ASK, "", "diff <(gh repo create x) b"),
+    (ASK, "", "cat <<EOF\n$(gh repo create x)\nEOF"),
+    (ASK, "", "FOO=1 env timeout 5 /usr/bin/gh repo create x"),
+    (ASK, "", r#"bash -lc "gh repo create x""#),
+    (ASK, "", "nix-shell -p hello --run 'git push'"),
+    (ASK, "", r#"bash -c "$CMD""#),
+    (ASK, "", r#"echo "unterminated; gh repo create x"#),
+    (ASK, "", "nix develop -c gh repo create x"),
+    (BLOCK, "", "nix develop -c gh pr comment 1 -b x"),
+    (ALLOW, "", "nix develop -c gh pr view 1"),
+    // Words that are only data.
+    (ALLOW, "", "grep -rn 'git push' ."),
+    (ALLOW, "", "echo gh repo create x"),
+    (ALLOW, "", r#"git commit -m "git push is guarded""#),
+    (ALLOW, "", "cat <<'EOF'\n$(gh repo create x)\nEOF"),
+    (ALLOW, "", "[[ -f x ]] && echo y"),
+    // gh api: only GET and HEAD go through.
+    (ASK, "", "gh api repos/o/r/pulls -f title=t -f head=a"),
+    (ASK, "", "gh api repos/o/r/issues --raw-field=title=t"),
+    (ASK, "", "gh api repos/o/r/issues --input body.json"),
+    (ASK, "", "gh api -X POST repos/o/r/issues"),
+    (ASK, "", "gh api --method=DELETE repos/o/r"),
+    (ASK, "", "gh api -XPATCH repos/o/r"),
+    (ASK, "", r#"gh api -X "$M" repos/owner/public/issues"#),
+    (
+        ASK,
+        "",
+        "gh api graphql -f query='query { viewer { login } }'",
+    ),
+    (
+        ALLOW,
+        "",
+        r#"gh api --paginate repos/o/r/issues --jq ".[].title""#,
+    ),
+    (ALLOW, "", "gh api -X GET search/issues -f q=repo:o/r"),
+    (ALLOW, "", "gh api --method get search/code -F q=x"),
+    (ALLOW, "", "gh api -X HEAD repos/other/repo"),
+    (ALLOW, "", "gh api user"),
+    // Reads go through.
+    (ALLOW, "", "gh pr view 1"),
+    (ALLOW, "", "gh pr list --state open"),
+    (ALLOW, "", "gh issue view 1 -R other/repo"),
+    (ALLOW, "", "gh run watch 1"),
+    (ALLOW, "", "gh search issues --repo other/repo x"),
+    (ALLOW, "", "gh --version"),
+    (ASK, "", "gh auth status --show-token"),
+    (ASK, "", "gh auth token"),
+    (ASK, "", "gh"),
+    // Writes need -R, and go through for allowed repositories.
+    (BLOCK, "", "gh pr create --fill"),
+    (BLOCK, "", "gh issue comment 1 --body x"),
+    (BLOCK, "", "GH_REPO=owner/public gh pr create --fill"),
+    (ASK, "", "gh repo edit --description x"),
+    (ALLOW, "", "gh pr create --fill -R owner/public"),
+    (ALLOW, "", "gh pr merge 1 -R owner/public"),
+    (
+        ALLOW,
+        "",
+        "gh issue edit 3 --repo=Owner/Private --add-label bug",
+    ),
+    (ALLOW, "", "gh issue create -Rowner/public -t t -b b"),
+    (
+        ALLOW,
+        "",
+        "gh pr comment https://github.com/owner/public/pull/1 -R owner/public -b x",
+    ),
+    (ASK, "", "gh pr create --fill -R other/repo"),
+    (
+        ASK,
+        "",
+        "gh pr create --fill -R ghe.example.com/owner/public",
+    ),
+    (ASK, "", "gh pr create -R owner/public -R other/repo"),
+    (
+        ASK,
+        "",
+        "gh pr comment https://github.com/other/repo/pull/1 -R owner/public -b x",
+    ),
+    (
+        ASK,
+        "",
+        "GH_HOST=ghe.example.com gh pr create -R owner/public",
+    ),
+    (ASK, "", r#"gh pr create -R "$repo""#),
+    (BLOCK, "", "gh repo create x && gh pr create --fill"),
+    // git push resolves its remotes in the cwd the hook receives.
+    (ALLOW, "allowed", "git push"),
+    (ALLOW, "allowed", "git push -u origin feature"),
+    (ALLOW, "allowed", "git push backup HEAD:refs/heads/x"),
+    (ALLOW, "allowed", "git push -o ci.skip origin main"),
+    (
+        ALLOW,
+        "allowed",
+        "git push git@github.com:owner/public.git main",
+    ),
+    (
+        ALLOW,
+        "allowed",
+        "git add . && git commit -C HEAD && git push",
+    ),
+    (ALLOW, "allowed", "git push --force-with-lease"),
+    (
+        ALLOW,
+        "allowed",
+        "git push --force-with-lease=main:abc origin main",
+    ),
+    (ALLOW, "allowed", "git push 2>&1 | tail -5"),
+    (ALLOW, "allowed", "nix develop -c git push"),
+    (ASK, "allowed", "git push --force origin main"),
+    (ASK, "allowed", "git push -uf origin main"),
+    (ASK, "allowed", "git push origin +main"),
+    (ASK, "allowed", "git push origin :old"),
+    (ASK, "allowed", "git push --delete origin old"),
+    (ASK, "allowed", "git push --mirror"),
+    (
+        ASK,
+        "allowed",
+        "git push --repo=https://github.com/other/repo",
+    ),
+    (
+        ASK,
+        "allowed",
+        "git push https://github.com/other/repo main",
+    ),
+    (ASK, "allowed", "git push nosuchremote main"),
+    (ASK, "allowed", r#"git push "$remote""#),
+    (
+        ASK,
+        "allowed",
+        "git -c remote.origin.pushurl=https://github.com/other/repo push",
+    ),
+    (ASK, "mixed", "git push"),
+    (ALLOW, "mixed", "git push origin main"),
+    (ASK, "mixed", "git push upstream main"),
+    (ASK, "rewritten", "git push origin main"),
+    (ASK, "none", "git push"),
+    (ASK, "", "git push origin main"),
+    // cd and -C to an absolute path: the push must be allowed in the cwd and every place they
+    // reach, since the guard does not follow the order of commands or a failing cd.
+    (ALLOW, "allowed", "cd {allowed} && git push"),
+    (ALLOW, "allowed", "cd -P -- {allowed}; git push origin main"),
+    (ALLOW, "allowed", "(cd {allowed} && git push)"),
+    (ALLOW, "allowed", r#"bash -c "cd {allowed} && git push""#),
+    (ALLOW, "allowed", "git -C {allowed} push"),
+    (ALLOW, "allowed", "env -C {allowed} git push"),
+    (
+        ALLOW,
+        "allowed",
+        "for b in a b; do cd {allowed} && git push; done",
+    ),
+    (
+        ALLOW,
+        "allowed",
+        "cd {allowed} && git status && cd {allowed} && git push",
+    ),
+    (ALLOW, "allowed", "cd ~/allowed && git push"),
+    (ALLOW, "mixed", "cd {allowed} && git push origin main"),
+    (ALLOW, "allowed", "cd ../other && git status"),
+    (ASK, "mixed", "cd {allowed} && git push"),
+    (ASK, "allowed", "cd {mixed} && git push"),
+    (ASK, "allowed", "cd {allowed} && cd {mixed} && git push"),
+    (ASK, "allowed", "git -C {mixed} push"),
+    (ASK, "allowed", "env -C {mixed} git push"),
+    (ASK, "allowed", "env --chdir={mixed} git push"),
+    (ASK, "allowed", r#"bash -c "cd {mixed} && git push""#),
+    (ASK, "allowed", "cd {none} && git push"),
+    (ASK, "allowed", "cd ~/mixed && git push"),
+    // Directory changes the guard does not follow.
+    (ASK, "allowed", "cd ../allowed && git push"),
+    (ASK, "allowed", "cd {allowed}/../mixed && git push"),
+    (ASK, "allowed", "git -C ../allowed push"),
+    (ASK, "allowed", r#"cd "$dir" && git push"#),
+    (
+        ASK,
+        "allowed",
+        r#"cd "$(git rev-parse --show-toplevel)" && git push"#,
+    ),
+    (ASK, "allowed", "cd && git push"),
+    (ASK, "allowed", "cd - && git push"),
+    (ASK, "allowed", "cd ~other/x && git push"),
+    (ASK, "allowed", "cd a b && git push"),
+    (ASK, "allowed", "pushd {allowed} && git push"),
+    (ASK, "allowed", "direnv exec {allowed} git push"),
+    (ASK, "allowed", r#"git -C "$d" push"#),
+    (ASK, "allowed", "git -c x=y -C {allowed} push"),
+];

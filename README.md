@@ -30,6 +30,7 @@ git の設定がこのファイルを include しており、ファイルが無�
 ### Claude Code が書き込める GitHub リポジトリ
 
 Claude Code の guard は、許可したリポジトリへの GitHub の書き込み（`gh pr create -R owner/repo`、`git push` など）だけを確認なしで通します。
+コマンドの禁止や `.env` の保護は guard ではなく、Claude Code の `permissions.deny` で行います。
 公開してよいリポジトリは `modules/dev/claude-code/guard.nix` の `allowedRepos` に書きます。
 非公開のリポジトリは `/etc/claude-code/allowed-repos` に書きます。
 このファイルとディレクトリは root 所有にします。Claude Code から書き換えられないようにするためです。
