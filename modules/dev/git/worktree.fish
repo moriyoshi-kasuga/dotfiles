@@ -446,7 +446,34 @@ function __ja_squash_merged --description "Succeed if <branch>'s changes are alr
   string match -q -- '-*' (git cherry "$target" "$squashed")
 end
 
-function __ja_clean --description "Remove worktrees whose branch is merged into the default branch or whose upstream is gone"
+function __ja_is_unstarted --description "Succeed if <branch> has no commit of its own yet: it sits on <target>'s first-parent line and never got a commit"
+  set -l branch $argv[1]
+  set -l target $argv[2]
+
+  # merge commit で取り込まれた branch の先端は、target の first-parent の線には乗らない
+  set -l tip (git rev-parse --verify --quiet "refs/heads/$branch"); or return 1
+  git rev-list --first-parent "$target" | string match -q -- "$tip"; or return 1
+
+  # fast-forward で取り込まれた branch は線に乗るが、reflog に commit の記録がある。rename や reset だけなら未着手
+  not git reflog show --format=%gs "refs/heads/$branch" -- 2>/dev/null | string match -qr '^(commit|cherry-pick|revert|merge|am)\b'
+end
+
+function __ja_clean_reason --description "Print why <branch> can be removed (merged, upstream gone, squashed), or fail"
+  set -l branch $argv[1]
+  set -l target $argv[2]
+
+  if git merge-base --is-ancestor "refs/heads/$branch" "$target"
+    echo merged
+  else if test (git for-each-ref --format='%(upstream:track)' "refs/heads/$branch") = '[gone]'
+    echo "upstream gone"
+  else if __ja_squash_merged "$branch" "$target"
+    echo squashed
+  else
+    return 1
+  end
+end
+
+function __ja_clean --description "Remove worktrees (-b: and branches) already merged into the default branch or whose upstream is gone"
   argparse 'n/dry-run' 'b/branch' -- $argv
   or return 1
 
@@ -464,8 +491,6 @@ function __ja_clean --description "Remove worktrees whose branch is merged into 
 
   set -l base (__ja_base_path)
   set -l current_path (git rev-parse --show-toplevel 2>/dev/null)
-  set -l merged (git for-each-ref --merged "$target" --format='%(refname:short)' refs/heads/)
-  set -l gone (git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads/ | string replace -rf ' \[gone\]$' '')
 
   set -l cleaned 0
   for entry in (__ja_worktree_entries)
@@ -477,14 +502,11 @@ function __ja_clean --description "Remove worktrees whose branch is merged into 
       continue
     end
 
-    set -l reason
-    if contains -- "$branch" $merged
-      set reason merged
-    else if contains -- "$branch" $gone
-      set reason "upstream gone"
-    else if __ja_squash_merged "$branch" "$target"
-      set reason squashed
-    else
+    set -l reason (__ja_clean_reason "$branch" "$target"); or continue
+
+    # 作った直後の worktree も merged に見える。これから使うものなので残す
+    if test "$reason" = merged; and __ja_is_unstarted "$branch" "$target"
+      echo "Skipping: $path [$branch] (no commits yet)"
       continue
     end
 
@@ -512,6 +534,27 @@ function __ja_clean --description "Remove worktrees whose branch is merged into 
     set cleaned (math $cleaned + 1)
   end
 
+  # worktree が先に消えた branch。Claude Code は worktree だけを消して branch を残す
+  if set -q _flag_branch
+    for entry in (git for-each-ref --format='%(refname:short)%09%(worktreepath)' refs/heads/)
+      set -l parts (string split \t -- $entry)
+      set -l branch $parts[1]
+      if test -n "$parts[2]"; or test "$branch" = "$default_branch"
+        continue
+      end
+
+      set -l reason (__ja_clean_reason "$branch" "$target"); or continue
+
+      if set -q _flag_dry_run
+        echo "Would delete branch: $branch ($reason)"
+      else
+        echo "Deleting branch: $branch ($reason)"
+        git branch -D "$branch"; or continue
+      end
+      set cleaned (math $cleaned + 1)
+    end
+  end
+
   if test "$cleaned" -eq 0
     echo "Nothing to clean"
   end
@@ -536,7 +579,8 @@ function __ja_usage
   echo "  ls                    List worktrees"
   echo "  prune                 Remove stale worktree administrative files"
   echo "  clean [-n] [-b]       Remove worktrees whose branch is merged (incl. squash) into the"
-  echo "                        default branch or whose upstream is gone (-b: also delete branches)"
+  echo "                        default branch or whose upstream is gone (-b: also delete"
+  echo "                        their branches, and such branches without a worktree)"
 end
 
 function ja --description "Git worktree helper"
@@ -632,4 +676,4 @@ complete -c ja -f -n "__fish_seen_subcommand_from land" -s d -l delete -d "Delet
 complete -c ja -f -n "__fish_seen_subcommand_from del" -s f -l force -d "Remove even with uncommitted changes"
 complete -c ja -f -n "__fish_seen_subcommand_from del" -s b -l branch -d "Also delete the branch"
 complete -c ja -f -n "__fish_seen_subcommand_from clean" -s n -l dry-run -d "Show what would be removed without removing"
-complete -c ja -f -n "__fish_seen_subcommand_from clean" -s b -l branch -d "Also delete the branches"
+complete -c ja -f -n "__fish_seen_subcommand_from clean" -s b -l branch -d "Also delete branches, including those without a worktree"

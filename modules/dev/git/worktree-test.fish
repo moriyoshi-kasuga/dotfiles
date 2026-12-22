@@ -174,6 +174,51 @@ end
 test -e $repo.worktrees/unmerged; or fail "clean: removed an unmerged worktree"
 test -e $repo.worktrees/dirty; or fail "clean: removed a worktree with uncommitted changes"
 
+# clean: まだ commit の無い worktree は、base が進んでも、rename や rebase をしても残す
+new_repo clean-unstarted
+ja new fresh
+ja home
+ja new before-rename
+git branch -m renamed
+ja home
+ja new rebased
+ja home
+commit_file base
+git push -q origin main
+git -C $repo.worktrees/rebased rebase -q main
+ja clean --branch >/dev/null
+for branch in fresh renamed rebased
+  has_branch $branch; or fail "clean: removed the unstarted $branch branch"
+end
+test -e $repo.worktrees/fresh; or fail "clean: removed an unstarted worktree"
+test -e $repo.worktrees/before-rename; or fail "clean: removed a renamed unstarted worktree"
+
+# clean: worktree の無い branch は、--branch のときだけ同じ基準で消す
+new_repo clean-orphan
+for branch in merged squashed gone unmerged
+  git switch -qc $branch main
+  commit_file $branch
+end
+git push -q -u origin gone
+git push -q origin --delete gone
+git switch -q main
+git merge -q --no-ff --no-edit merged
+git merge -q --squash squashed
+git commit -qm squashed
+git push -q origin main
+git branch leftover
+ja clean >/dev/null
+ja clean -n --branch >/dev/null
+for branch in merged squashed gone unmerged leftover
+  has_branch $branch; or fail "clean without --branch or with -n: deleted $branch"
+end
+ja clean --branch >/dev/null
+for branch in merged squashed gone leftover
+  has_branch $branch; and fail "clean --branch: kept $branch, which has no worktree"
+end
+has_branch unmerged; or fail "clean --branch: deleted an unmerged branch"
+has_branch main; or fail "clean --branch: deleted the default branch"
+
 if test $failures -gt 0
   echo "$failures ja check(s) failed" >&2
   exit 1
