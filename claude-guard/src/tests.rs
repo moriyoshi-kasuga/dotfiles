@@ -11,7 +11,7 @@ const BLOCK: &str = "block";
 const ASK: &str = "ask";
 const ALLOW: &str = "allow";
 
-/// owner/public is allowed here, and Owner/Private in testdata/allowed-repos.
+/// owner/public is allowed here, and Owner/Private and an aliased URL in testdata/allowed-repos.
 fn config() -> Config {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/allowed-repos");
     let json = serde_json::json!({ "allowedRepos": ["owner/public"], "allowedReposFile": file });
@@ -42,6 +42,23 @@ fn repos(dir: &TempDir) -> HashMap<&'static str, String> {
                     "add",
                     "backup",
                     "https://github.com/Owner/Private",
+                ],
+            ],
+        ),
+        (
+            "alias",
+            &[
+                &[
+                    "remote",
+                    "add",
+                    "origin",
+                    "git@github.com.private:owner/aliased.git",
+                ],
+                &[
+                    "remote",
+                    "add",
+                    "other",
+                    "git@github.com.private:owner/public.git",
                 ],
             ],
         ),
@@ -280,6 +297,21 @@ const BASH_CASES: &[(&str, &str, &str)] = &[
         "allowed",
         "git -c remote.origin.pushurl=https://github.com/other/repo push",
     ),
+    // A remote URL listed as is, for SSH host aliases: only the exact URL goes through.
+    (ALLOW, "alias", "git push origin main"),
+    (
+        ALLOW,
+        "alias",
+        "git push git@GitHub.com.private:Owner/Aliased.git main",
+    ),
+    (ASK, "alias", "git push other main"),
+    (
+        ASK,
+        "alias",
+        "git push git@github.com.private:owner/aliased main",
+    ),
+    // owner/repo itself is a local path for git push, not an entry to match as is.
+    (ASK, "allowed", "git push owner/public main"),
     (ASK, "mixed", "git push"),
     (ALLOW, "mixed", "git push origin main"),
     (ASK, "mixed", "git push upstream main"),

@@ -16,12 +16,27 @@ struct Raw {
 }
 
 pub struct Config {
-    /// Lowercase owner/repo of the repositories Claude may write to.
+    /// Lowercase entries for the repositories Claude may write to: owner/repo, or a remote URL
+    /// matched as a whole (for SSH host aliases and the like).
     allowed: HashSet<String>,
 }
 
 static REPO: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$").unwrap());
+
+/// An https, ssh or scp-like (user@host:path) remote URL.
+static URL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(https?://|ssh://|[^@/\s]+@[^:/\s]+:)\S+$").unwrap());
+
+static URL_REPO: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^(https?://|ssh://)?([^@/]+@)?(www\.)?github\.com[:/]([^/]+)/([^/?#]+)").unwrap()
+});
+
+/// owner/repo of a github.com URL (https, ssh or scp-like).
+fn url_repo(u: &str) -> Option<String> {
+    let m = URL_REPO.captures(u)?;
+    Some(format!("{}/{}", &m[4], m[5].trim_end_matches(".git")))
+}
 
 impl Config {
     pub fn load(path: &str) -> anyhow::Result<Self> {
@@ -33,7 +48,7 @@ impl Config {
         let raw: Raw = serde_json::from_str(text)?;
         let mut allowed: HashSet<String> =
             raw.allowed_repos.iter().map(|r| r.to_lowercase()).collect();
-        // The private repositories, kept out of the Nix store. One owner/repo per line, "#"
+        // The private repositories, kept out of the Nix store. One entry per line, "#"
         // starts a comment. A missing file only means none.
         if let Some(file) = &raw.allowed_repos_file {
             match std::fs::read_to_string(file) {
@@ -51,5 +66,11 @@ impl Config {
 
     pub fn repo_allowed(&self, repo: &str) -> bool {
         REPO.is_match(repo) && self.allowed.contains(&repo.to_lowercase())
+    }
+
+    /// Accepts a URL listed as is, or a github.com URL of an allowed owner/repo.
+    pub fn url_allowed(&self, u: &str) -> bool {
+        URL.is_match(u) && self.allowed.contains(&u.to_lowercase())
+            || url_repo(u).is_some_and(|r| self.repo_allowed(&r))
     }
 }

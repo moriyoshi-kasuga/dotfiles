@@ -2,7 +2,6 @@
 
 use std::process::Command;
 
-use crate::gh::url_repo;
 use crate::guard::Guard;
 use crate::shell::Arg;
 
@@ -136,7 +135,7 @@ impl Guard<'_> {
             ));
         }
         for u in urls {
-            if !url_repo(&u).is_some_and(|r| self.cfg.repo_allowed(&r)) {
+            if !self.cfg.url_allowed(&u) {
                 self.ask(format!(
                     "`git push`{place} to `{u}` needs the user's confirmation (not an allowed repository)."
                 ));

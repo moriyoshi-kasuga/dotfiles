@@ -1,22 +1,8 @@
 //! gh: writes go through only for the allowed repositories, and only where the repository is
 //! spelled out rather than taken from the current directory.
 
-use std::sync::LazyLock;
-
-use regex::Regex;
-
 use crate::guard::Guard;
 use crate::shell::Arg;
-
-static URL_REPO: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(https?://|ssh://)?([^@/]+@)?(www\.)?github\.com[:/]([^/]+)/([^/?#]+)").unwrap()
-});
-
-/// owner/repo of a github.com URL (https, ssh or scp-like).
-pub fn url_repo(u: &str) -> Option<String> {
-    let m = URL_REPO.captures(u)?;
-    Some(format!("{}/{}", &m[4], m[5].trim_end_matches(".git")))
-}
 
 /// gh commands that only read (gh search, gh --version).
 const READ_COMMANDS: &[&str] = &[
@@ -108,7 +94,7 @@ impl Guard<'_> {
             }
         }
         for u in urls {
-            if u.dynamic() || !url_repo(u.as_str()).is_some_and(|r| self.cfg.repo_allowed(&r)) {
+            if u.dynamic() || !self.cfg.url_allowed(u.as_str()) {
                 self.ask(format!(
                     "`{name}` with `{u}` needs the user's confirmation (not an allowed repository)."
                 ));

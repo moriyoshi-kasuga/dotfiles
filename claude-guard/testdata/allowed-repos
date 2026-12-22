@@ -1,2 +1,4 @@
 # private ones
 Owner/Private  # case does not matter
+# a remote URL as a whole, for SSH host aliases
+git@github.com.private:owner/aliased.git

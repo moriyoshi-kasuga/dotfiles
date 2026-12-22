@@ -49,7 +49,8 @@ let
     allowedRepos = [
       "moriyoshi-kasuga/dotfiles"
     ];
-    # root 所有（644）で手で置く。1行に1つの owner/repo を書き、# から行末はコメント
+    # root 所有（644）で手で置く。1行に1つの owner/repo か remote URL を書き、# から行末はコメント
+    # URL は全体の一致で判定する。ssh の host alias（git@github.com.private:...）はこちらに書く
     allowedReposFile = "/etc/claude-code/allowed-repos";
   };
 
