@@ -40,6 +40,10 @@
       url = "github:mattpocock/skills";
       flake = false;
     };
+    archify = {
+      url = "github:tt-a1i/archify";
+      flake = false;
+    };
     wallpapers = {
       url = "github:dharmx/walls";
       flake = false;

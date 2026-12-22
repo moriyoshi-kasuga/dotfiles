@@ -41,6 +41,8 @@ in
             home."lang.toml"
             home."lang.typst"
             home."lang.web"
+            home."lang.java"
+            home."lang.scala"
           ];
         };
       }

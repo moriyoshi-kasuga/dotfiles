@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "archify": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797822113,
+        "narHash": "sha256-n5ZydveaFzdofbg//9xSLDfpp6O1HAyV3fh6P2+dnZ4=",
+        "owner": "tt-a1i",
+        "repo": "archify",
+        "rev": "35b223035dc0f99287838ed3d51f9ac373877ffe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tt-a1i",
+        "repo": "archify",
+        "type": "github"
+      }
+    },
     "catppuccin": {
       "inputs": {
         "nixpkgs": [
@@ -205,6 +221,7 @@
     },
     "root": {
       "inputs": {
+        "archify": "archify",
         "catppuccin": "catppuccin",
         "catppuccin-palette": "catppuccin-palette",
         "flake-parts": "flake-parts",
