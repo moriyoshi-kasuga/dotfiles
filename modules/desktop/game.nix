@@ -15,6 +15,7 @@ _:
       environment.systemPackages = with pkgs; [
         r2modman
         modrinth-app
+        prismlauncher
       ];
 
       programs.steam = {
