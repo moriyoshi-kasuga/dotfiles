@@ -182,7 +182,7 @@ const BASH_CASES: &[(&str, &str, &str)] = &[
     (ALLOW, "", r#"git commit -m "git push is guarded""#),
     (ALLOW, "", "cat <<'EOF'\n$(gh repo create x)\nEOF"),
     (ALLOW, "", "[[ -f x ]] && echo y"),
-    // gh api: only GET and HEAD go through.
+    // gh api: GET and HEAD go through.
     (ASK, "", "gh api repos/o/r/pulls -f title=t -f head=a"),
     (ASK, "", "gh api repos/o/r/issues --raw-field=title=t"),
     (ASK, "", "gh api repos/o/r/issues --input body.json"),
@@ -204,6 +204,145 @@ const BASH_CASES: &[(&str, &str, &str)] = &[
     (ALLOW, "", "gh api --method get search/code -F q=x"),
     (ALLOW, "", "gh api -X HEAD repos/other/repo"),
     (ALLOW, "", "gh api user"),
+    // gh api: the listed writes go through for the allowed repositories.
+    (
+        ALLOW,
+        "",
+        "gh api -X POST repos/owner/public/milestones -f title=v1",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api --method POST /repos/Owner/Private/milestones -f title=v1",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api repos/owner/public/milestones -f title=v1",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api -iXPATCH repos/owner/public/milestones/3 -f state=closed",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api -X=POST repos/owner/public/issues/1/sub_issues -F sub_issue_id=9",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api repos/owner/public/issues/1/dependencies/blocked_by -F issue_id=\"$id\"",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api repos/owner/public/pulls/1/comments/2/replies -f body=x",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api repos/owner/public/pulls/1/comments -f body=x",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api -H 'Accept: application/vnd.github+json' repos/owner/public/pulls/1/reviews --input r.json",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api -X PATCH repos/owner/public/issues/comments/9 -f body=x",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api -X PATCH repos/owner/public/pulls/comments/9 -f body=x",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api repos/owner/public/issues/1/reactions -f content=eyes",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api repos/owner/public/issues/comments/9/reactions -f content=eyes",
+    ),
+    (
+        ALLOW,
+        "",
+        "gh api repos/owner/public/pulls/comments/9/reactions -f content=eyes",
+    ),
+    (ALLOW, "", "gh api repos/o/r/issues --jq graphql"),
+    (
+        ASK,
+        "",
+        "GH_HOST=ghe.example.com gh api repos/owner/public/milestones -f title=v1",
+    ),
+    (ASK, "", "gh api repos/other/repo/milestones -f title=v1"),
+    (
+        ASK,
+        "",
+        "gh api 'repos/{owner}/{repo}/milestones' -f title=v1",
+    ),
+    (ASK, "", "gh api \"repos/$repo/milestones\" -f title=v1"),
+    (
+        ASK,
+        "",
+        "gh api \"repos/owner/public/issues/$n/sub_issues\" -F sub_issue_id=9",
+    ),
+    (ASK, "", "gh api -X DELETE repos/owner/public/milestones/3"),
+    (
+        ASK,
+        "",
+        "gh api -X DELETE repos/owner/public/issues/comments/9",
+    ),
+    (
+        ASK,
+        "",
+        "gh api repos/owner/public/git/refs -f ref=refs/heads/x -f sha=y",
+    ),
+    (
+        ASK,
+        "",
+        "gh api -X PUT repos/owner/public/contents/a -f message=x",
+    ),
+    (
+        ASK,
+        "",
+        "gh api -X PATCH repos/owner/public -F has_wiki=false",
+    ),
+    (
+        ASK,
+        "",
+        "gh api repos/owner/public/milestones/../git/refs -f ref=x",
+    ),
+    (
+        ASK,
+        "",
+        "gh api -X POST https://api.github.com/repos/owner/public/milestones -f title=v1",
+    ),
+    (
+        ASK,
+        "",
+        "gh api --hostname ghe.example.com repos/owner/public/milestones -f title=v1",
+    ),
+    (
+        ASK,
+        "",
+        "gh api -H 'X-HTTP-Method-Override: DELETE' -X POST repos/owner/public/issues/comments/9/reactions",
+    ),
+    (
+        ASK,
+        "",
+        "gh api -X POST repos/owner/public/milestones repos/other/repo/milestones",
+    ),
+    (ASK, "", "gh api -iX DELETE repos/owner/public"),
+    (ASK, "", "gh api -X DELETE repos/owner/public --jq -XGET"),
+    (ASK, "", "gh api -X GET repos/owner/public -X DELETE"),
+    (ASK, "", "gh api --unknown repos/owner/public"),
     // Reads go through.
     (ALLOW, "", "gh pr view 1"),
     (ALLOW, "", "gh pr list --state open"),
