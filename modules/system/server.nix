@@ -2,6 +2,8 @@ _:
 
 {
   flake.modules.nixos.server = {
+    boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
+
     services.tailscale = {
       # exit node にする
       useRoutingFeatures = "server";
