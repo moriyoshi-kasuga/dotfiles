@@ -12,7 +12,7 @@ let
   };
 in
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { config, lib, ... }:
     let
       palette = lib.importJSON "${config.catppuccin.sources.palette}/palette.json";
@@ -29,7 +29,7 @@ in
       };
     };
 
-  flake.modules.nixos.base = {
+  flake.modules.nixos.dev = {
     imports = [ inputs.catppuccin.nixosModules.catppuccin ];
     inherit catppuccin;
   };

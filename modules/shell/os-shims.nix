@@ -57,7 +57,7 @@ in
       home.packages = [ pkgs.coreutils ];
     };
 
-  flake.modules.darwin.base.people.home.imports = [ darwinNotify ];
-  flake.modules.nixos.base.people.home.imports = [ linuxNotify ];
+  flake.modules.darwin.dev.people.home.imports = [ darwinNotify ];
+  flake.modules.nixos.dev.people.home.imports = [ linuxNotify ];
   flake.modules.nixos.pc.people.home.imports = [ linuxDesktop ];
 }

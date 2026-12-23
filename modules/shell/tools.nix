@@ -18,6 +18,14 @@ _:
         eza.enable = true;
       };
 
+      programs.fish.interactiveShellInit = ''
+        function _run_cdi
+          zi
+          commandline -f repaint
+        end
+        bind ctrl-g _run_cdi
+      '';
+
       home.sessionVariables = {
         _ZO_EXCLUDE_DIRS = "$HOME:/tmp/*:/var/*:/nix/*:/mnt/*";
         # 無いと macOS では ~/Library/Application Support/eza を見て、テーマが効かない

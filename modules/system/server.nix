@@ -14,6 +14,14 @@ _:
     };
     security.pam.services.remote = { };
 
+    people.home = {
+      programs.vim.defaultEditor = true;
+      # SSH 先だと prompt で見分けられるようにする
+      programs.fish.interactiveShellInit = ''
+        set -g fish_color_host_remote red --bold
+      '';
+    };
+
     systemd.targets.sleep.enable = false;
     systemd.targets.suspend.enable = false;
     systemd.targets.hibernate.enable = false;

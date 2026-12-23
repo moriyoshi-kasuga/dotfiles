@@ -21,7 +21,7 @@
       ) (config.flake.nixosConfigurations // config.flake.darwinConfigurations);
     };
 
-  flake.modules.homeManager.dev =
+  flake.modules.homeManager.base =
     { pkgs, lib, ... }:
     {
       programs.fish = {
@@ -30,16 +30,18 @@
         # fish_add_path は後のものほど優先されるので、他の module より先に置く
         interactiveShellInit = lib.mkBefore (builtins.readFile ./init.fish);
       };
+      # fish が有効にする cache。ビルドが遅くなる
+      programs.man.generateCaches = false;
     };
 
-  flake.modules.nixos.dev =
+  flake.modules.nixos.base =
     { config, pkgs, ... }:
     {
       programs.fish.enable = true;
       users.users.${config.people.primaryUser}.shell = pkgs.fish;
     };
 
-  flake.modules.darwin.dev =
+  flake.modules.darwin.base =
     { config, pkgs, ... }:
     {
       programs.fish = {

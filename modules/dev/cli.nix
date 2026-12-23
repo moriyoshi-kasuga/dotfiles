@@ -4,11 +4,7 @@ _:
   flake.modules.homeManager.dev =
     { pkgs, ... }:
     {
-      programs.man = {
-        package = pkgs.man-db;
-        # ビルドが遅くなる
-        generateCaches = false;
-      };
+      programs.man.package = pkgs.man-db;
 
       home.packages = with pkgs; [
         ripgrep

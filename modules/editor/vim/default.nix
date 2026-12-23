@@ -2,12 +2,25 @@ _:
 
 {
   flake.modules.homeManager.base =
-    { pkgs, config, ... }:
+    { pkgs, ... }:
     {
       programs.vim = {
         enable = true;
         # クリップボードは OSC 52 なので、vim-full は要らない
         packageConfigurable = pkgs.vim;
+        extraConfig = builtins.readFile ./vimrc;
+      };
+    };
+
+  flake.modules.homeManager.dev =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      programs.vim = {
         plugins = with pkgs.vimPlugins; [
           catppuccin-vim
           quick-scope
@@ -23,10 +36,13 @@ _:
             };
           })
         ];
-        # vimrc の ColorScheme autocmd を効かせるため最後に読む
-        extraConfig = builtins.readFile ./vimrc + ''
-          colorscheme catppuccin_${config.catppuccin.flavor}
-        '';
+        # dev.vim の ColorScheme autocmd を効かせるため、colorscheme は最後に読む
+        extraConfig = lib.mkAfter (
+          builtins.readFile ./dev.vim
+          + ''
+            colorscheme catppuccin_${config.catppuccin.flavor}
+          ''
+        );
       };
     };
 

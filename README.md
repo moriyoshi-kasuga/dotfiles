@@ -97,10 +97,12 @@ unixpornではなく、シンプルさを保つための設定です。
 
 | 名前   | 対象                 | 内容                                                          |
 | :----- | :------------------- | :------------------------------------------------------------ |
-| `core` | 全ホスト             | nix、nh、ユーザー、home-manager                               |
-| `base` | 全ホスト             | OS の基本設定、zsh、vim、git、テーマ、tailscale               |
-| `dev`  | 端末で作業するホスト | fish と shell の道具、neovim、tmux、CLI ツール                |
+| `core` | 全ホスト             | nix、nh、ユーザー、home-manager、fastfetch                    |
+| `base` | 全ホスト             | OS の基本設定、fish、zsh、vim、git、tailscale                 |
+| `dev`  | 端末で作業するホスト | テーマ、shell の道具、neovim、tmux、CLI ツール                |
 | `pc`   | 画面を持つホスト     | terminal、font、壁紙、デスクトップ環境 (NixOS) / macOS の設定 |
+
+`pc` はテーマの値を使うので、`dev` と一緒に import します。
 
 ## License
 
