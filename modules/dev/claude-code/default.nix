@@ -4,9 +4,27 @@ let
   nixpkgs.overlays = [ inputs.nix-claude-code.overlays.default ];
 
   home =
-    { pkgs, config, ... }:
+    {
+      lib,
+      pkgs,
+      config,
+      ...
+    }:
     let
       notify = "${config.home.profileDirectory}/bin/notify";
+
+      # hook の入力から本文を作る jq の式を受け取る。空なら通知しない。
+      # place は、どのセッションかを見分けるための cwd の末尾 2 要素
+      notifyHook =
+        body:
+        let
+          filter =
+            ''def place: (.cwd // "") | split("/") | map(select(. != "")) | .[-2:] | join("/"); '' + body;
+        in
+        {
+          type = "command";
+          command = "msg=$(${lib.getExe pkgs.jq} -r ${lib.escapeShellArg filter}); [ -z \"$msg\" ] || ${notify} \"$msg\" 'Claude Code'";
+        };
     in
     {
       # diffSidebarOpen は ~/.claude.json でしか読まれない
@@ -143,23 +161,24 @@ let
             Notification = [
               {
                 matcher = "permission_prompt";
-                hooks = [
-                  {
-                    type = "command";
-                    command = "msg=$(${pkgs.jq}/bin/jq -r '.message // \"Require operation\"'); ${notify} \"$msg\" 'Claude Code'";
-                  }
-                ];
+                hooks = [ (notifyHook ''"\(.message // "Require operation") (\(place))"'') ];
               }
             ];
             # background の subagent が残っている途中の Stop では通知しない
             Stop = [
               {
                 hooks = [
-                  {
-                    type = "command";
-                    command = "${pkgs.jq}/bin/jq -e 'any(.background_tasks[]?; .type == \"subagent\" or .type == \"workflow\")' >/dev/null || ${notify} 'Task completed' 'Claude Code'";
-                  }
+                  (notifyHook ''
+                    if any(.background_tasks[]?; .type == "subagent" or .type == "workflow") then empty
+                    else "Task completed (\(place))" end
+                  '')
                 ];
+              }
+            ];
+            # 利用上限などの API の失敗で終わると、Stop ではなくこちらが走る
+            StopFailure = [
+              {
+                hooks = [ (notifyHook ''"Stopped: \(.error // "unknown") (\(place))"'') ];
               }
             ];
           };
