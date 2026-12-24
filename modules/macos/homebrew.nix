@@ -10,7 +10,8 @@ _:
         user = config.system.primaryUser;
         onActivation = {
           autoUpdate = true;
-          cleanup = "zap";
+          # zap だと、一覧から外したアプリのデータまで消える
+          cleanup = "uninstall";
         };
         casks = [
           "raycast"
