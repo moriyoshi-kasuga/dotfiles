@@ -15,6 +15,9 @@ _:
 
     security.polkit.enable = true;
 
+    # 読み上げは使わない
+    services.speechd.enable = false;
+
     systemd.oomd.enableUserSlices = true;
 
     # 既定の 90 秒だと、固まったプロセス 1 つでログアウトとシャットダウンが待たされる

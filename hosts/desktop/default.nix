@@ -80,13 +80,11 @@ in
             home.postgresql
             home."process-compose"
             home."lang.bash"
-            home."lang.buf"
             home."lang.c"
             home."lang.dockerfile"
             home."lang.github-actions"
             home."lang.elm"
             home."lang.go"
-            home."lang.haskell"
             home."lang.java"
             home."lang.just"
             home."lang.lua"

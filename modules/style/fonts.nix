@@ -27,8 +27,8 @@ let
   };
 
   packages =
-    pkgs:
-    map (font: font.package pkgs) (builtins.attrValues monospaceFonts)
+    config: pkgs:
+    [ (monospaceFonts.${config.style.fonts.monospace}.package pkgs) ]
     ++ (with pkgs; [
       noto-fonts
       noto-fonts-cjk-sans
@@ -62,10 +62,10 @@ let
 in
 {
   flake.modules.darwin.pc =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       imports = [ options ];
-      fonts.packages = packages pkgs;
+      fonts.packages = packages config pkgs;
     };
 
   flake.modules.nixos.pc =
@@ -80,7 +80,7 @@ in
       fonts = {
         # 既定のフォントは packages に含めて、darwin とそろえる
         enableDefaultPackages = false;
-        packages = packages pkgs;
+        packages = packages config pkgs;
         fontconfig.defaultFonts = {
           emoji = [ "Noto Color Emoji" ];
           serif = [
