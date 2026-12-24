@@ -5,7 +5,9 @@
 //! Claude).
 //!
 //! It guards against mistakes in an ordinary flow, not against an agent that tries to get
-//! around it: what it cannot follow asks the user, and nothing more.
+//! around it. What the user can judge from the command (a repository that is not allowed, a
+//! force push) asks. What hides where the write goes, and can be written so that the guard
+//! sees it, blocks, so that Claude rewrites it instead of the user being asked.
 //!
 //! Usage: claude-guard --config <file>
 

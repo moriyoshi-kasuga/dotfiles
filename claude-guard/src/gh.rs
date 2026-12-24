@@ -193,6 +193,10 @@ impl Guard<'_> {
             return;
         }
         self.github_write = true;
+        if w.iter().skip(1).take(2).any(Arg::dynamic) {
+            self.block("`gh` with a subcommand only known at run time cannot be checked. Write the subcommand as a literal string.");
+            return;
+        }
         let name = format!("gh {group} {verb}");
         let name = name.trim_end();
 
@@ -213,8 +217,7 @@ impl Guard<'_> {
         }
         if repos.is_empty() {
             if REPO_GROUPS.contains(&group) {
-                // Blocked rather than asked, so that Claude adds -R instead of the user being asked.
-                self.block(format!("`{name}` must name its repository with a literal `-R owner/repo` instead of relying on the current directory. Write the literal string in every call, even when calling `gh` many times: a command substitution in `-R`, or a variable not assigned exactly once to a literal, cannot be checked and asks the user."));
+                self.block(format!("`{name}` must name its repository with a literal `-R owner/repo` instead of relying on the current directory. Write the literal string in every call, even when calling `gh` many times: a command substitution in `-R`, or a variable not assigned exactly once to a literal, cannot be checked."));
             } else {
                 self.ask(format!("`{name}` needs the user's confirmation."));
             }
@@ -222,7 +225,7 @@ impl Guard<'_> {
         }
         for r in repos {
             if r.dynamic() {
-                self.ask(format!("`{name}` on `{r}` needs the user's confirmation (write `-R owner/repo` as a literal string so that it can be checked)."));
+                self.block(format!("`{name}` on `{r}` cannot be checked. Write `-R owner/repo` as a literal string in every call."));
             } else if !self.cfg.repo_allowed(r.as_str()) {
                 self.ask(format!(
                     "`{name}` on `{r}` needs the user's confirmation (not an allowed repository)."
@@ -230,7 +233,11 @@ impl Guard<'_> {
             }
         }
         for u in urls {
-            if u.dynamic() || !self.cfg.url_allowed(u.as_str()) {
+            if u.dynamic() {
+                self.block(format!(
+                    "`{name}` with `{u}` cannot be checked. Write the whole URL as a literal string."
+                ));
+            } else if !self.cfg.url_allowed(u.as_str()) {
                 self.ask(format!(
                     "`{name}` with `{u}` needs the user's confirmation (not an allowed repository)."
                 ));
@@ -239,7 +246,7 @@ impl Guard<'_> {
     }
 
     /// Lets GET and HEAD requests through, and API_WRITES on the allowed repositories. Every
-    /// other write, and graphql, asks. `args` are the words after `gh api`.
+    /// other write, and graphql, asks, but a path or method only known at run time blocks. `args` are the words after `gh api`.
     fn check_gh_api(&mut self, args: &[Arg]) {
         let Some(call) = ApiCall::parse(args) else {
             self.github_write = true;
@@ -255,9 +262,7 @@ impl Guard<'_> {
         let method = call.method.as_ref().unwrap_or(&default);
         if method.dynamic() {
             self.github_write = true;
-            self.ask(
-                "`gh api` with a method only known at run time needs the user's confirmation.",
-            );
+            self.block("`gh api` with a method only known at run time cannot be checked. Write the method as a literal string.");
             return;
         }
         let method = method.as_str().to_uppercase();
@@ -265,6 +270,11 @@ impl Guard<'_> {
             return;
         }
         self.github_write = true;
+        // gh fills {owner} and {repo} in from the current directory.
+        if (call.endpoints.iter()).any(|a| a.dynamic() || a.as_str().contains('{')) {
+            self.block(format!("`gh api -X {method}` on a path only known at run time cannot be checked. Write the whole path as a literal `repos/owner/repo/...` in every call, without variables or `{{owner}}/{{repo}}`."));
+            return;
+        }
         match call.listed_write(&method) {
             Some(repo) if self.cfg.repo_allowed(repo) => {}
             Some(repo) => self.ask(format!(

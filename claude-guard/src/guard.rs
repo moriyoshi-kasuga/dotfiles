@@ -10,7 +10,8 @@ use crate::config::Config;
 use crate::shell::{Arg, Call};
 use crate::vars::Vars;
 
-/// The reasons to block or ask. Blocking wins over asking.
+/// The reasons to block or ask. Blocking wins over asking: the rewritten command is judged
+/// again.
 #[derive(Default)]
 pub struct Verdict {
     pub blocks: BTreeSet<String>,
@@ -88,7 +89,7 @@ impl Guard<'_> {
         self.check_script(command, 0);
         let pushes = std::mem::take(&mut self.pushes);
         if self.dir_unknown && !pushes.is_empty() {
-            self.ask("`git push` together with a directory change to a relative or unknown path needs the user's confirmation. Use `cd` with an absolute path.");
+            self.block("`git push` together with a directory change to a relative or unknown path cannot be checked. Write it as `git -C /absolute/path push` with the literal path, without `cd` to other places, `pushd` or `direnv exec`.");
         } else {
             for p in &pushes {
                 self.check_push(p);

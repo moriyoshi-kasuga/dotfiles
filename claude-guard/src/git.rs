@@ -86,7 +86,11 @@ impl Guard<'_> {
             }
             if positional == 0 {
                 remote = Some(a);
-            } else if a.dynamic() || t.starts_with('+') || t.starts_with(':') {
+            } else if a.dynamic() {
+                self.block(format!(
+                    "`git push` with the refspec `{a}` cannot be checked. Write the branch as a literal string."
+                ));
+            } else if t.starts_with('+') || t.starts_with(':') {
                 self.ask(format!(
                     "`git push` with the refspec `{a}` needs the user's confirmation."
                 ));
@@ -95,9 +99,7 @@ impl Guard<'_> {
         }
 
         if remote.is_some_and(Arg::dynamic) {
-            self.ask(
-                "`git push` to a remote only known at run time needs the user's confirmation.",
-            );
+            self.block("`git push` to a remote only known at run time cannot be checked. Write the remote as a literal string.");
             return;
         }
         if self.cwd.is_empty() {
@@ -130,9 +132,15 @@ impl Guard<'_> {
             urls.extend(git(dir, &["remote", "get-url", "--push", "--all", r]));
         }
         if urls.is_empty() {
-            self.ask(format!(
-                "`git push`{place} needs the user's confirmation (no remote URL found)."
-            ));
+            if dir == self.cwd && !self.dirs.is_empty() {
+                // The push is meant for another place, but no way of writing it leaves the cwd
+                // out, so blocking would leave Claude stuck.
+                self.ask(
+                    "`git push` needs the user's confirmation (the current directory has no remote URL).",
+                );
+            } else {
+                self.block(format!("`git push`{place} cannot be checked: no remote URL found. Check `git remote -v`. If this command also adds the remote or creates the repository, run `git push` in a separate call afterwards."));
+            }
         }
         for u in urls {
             if !self.cfg.url_allowed(&u) {

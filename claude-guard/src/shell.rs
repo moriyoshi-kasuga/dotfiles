@@ -22,6 +22,9 @@ use crate::guard::Guard;
 /// It survives being parsed again, so scripts handed to a shell keep it.
 const DYNAMIC: &str = "__claude_guard_dynamic__";
 
+const UNPARSABLE: &str =
+    "The guard cannot parse this command. Check the quoting, and split it into simpler commands.";
+
 /// One word of a command as bash would pass it, as far as it is known before running.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Arg(pub String);
@@ -160,11 +163,11 @@ fn script(w: &[Arg]) -> Option<&Arg> {
 }
 
 impl Guard<'_> {
-    /// Checks bash source. Scripts that do not parse, or that are nested too deep, ask.
+    /// Checks bash source. Scripts that do not parse, or that are nested too deep, are blocked.
     pub fn check_script(&mut self, text: &str, depth: usize) {
         let parsed = Parser::new(Cursor::new(text), &ParserOptions::default()).parse_program();
         let (Ok(program), 0..=8) = (parsed, depth) else {
-            self.ask("A command the guard cannot parse needs the user's confirmation.");
+            self.block(UNPARSABLE);
             return;
         };
         for list in &program.complete_commands {
@@ -385,8 +388,7 @@ impl Guard<'_> {
                         Ok(pieces) => {
                             self.pieces(&pieces, &mut String::new(), depth);
                         }
-                        Err(_) => self
-                            .ask("A command the guard cannot parse needs the user's confirmation."),
+                        Err(_) => self.block(UNPARSABLE),
                     }
                 }
             }
@@ -450,8 +452,8 @@ impl Guard<'_> {
             self.check_command(&c);
             if let Some(s) = script(c.words()) {
                 if s.dynamic() {
-                    self.ask(format!(
-                        "A script only known at run time (`{s}`) needs the user's confirmation."
+                    self.block(format!(
+                        "A script only known at run time (`{s}`) cannot be checked. Write the commands out instead of passing them through a variable or a command substitution."
                     ));
                 }
                 // Another shell does not see the variables of this one.
