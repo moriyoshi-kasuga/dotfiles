@@ -15,6 +15,9 @@ in
         people.primaryUser = "sv-main";
         people.flakeHost = "sv-main";
         networking.hostName = "sv-main";
+
+        # NetworkManager が有効だと既定で入る。有線だけで使うので要らない
+        networking.modemmanager.enable = false;
       }
     ];
   };
