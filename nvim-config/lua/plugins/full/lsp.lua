@@ -36,7 +36,7 @@ return {
 
         "bashls",
         "jsonls",
-        "taplo",
+        "tombi",
         "just",
         "asm_lsp",
         "gopls",
