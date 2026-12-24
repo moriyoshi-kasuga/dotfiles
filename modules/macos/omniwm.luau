@@ -157,9 +157,10 @@ local settings: OmniWMSettings = {
   },
   niri = {
     containerPrimarySpanPresets = { 0.5, 1 },
+    defaultContainerPrimarySpan = 1,
     edgeGaps = false,
     resizeStepPercent = 10,
-    -- niriと同じく、ウィンドウが1つでもdefaultの幅（0.5）のまま置く
+    -- niriと同じく、ウィンドウが1つでもdefaultの幅のまま置く
     singleWindowFit = "container_primary_span",
   },
   quakeTerminal = {
