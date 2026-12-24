@@ -41,7 +41,6 @@ in
       group = username;
       extraGroups = [
         "wheel"
-        "input"
         "video"
       ];
     };
