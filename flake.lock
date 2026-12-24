@@ -199,26 +199,6 @@
         "type": "github"
       }
     },
-    "noctalia": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797610967,
-        "narHash": "sha256-q6I0vGS7nbdEDekEXu6cPJKwm64igSXVPZAKMJJllls=",
-        "owner": "noctalia-dev",
-        "repo": "noctalia",
-        "rev": "179e892c4fb7dc5c2ec8ded3dfe43c1849a64bd5",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "repo": "noctalia",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "archify": "archify",
@@ -231,8 +211,7 @@
         "nix-claude-code": "nix-claude-code",
         "nix-darwin": "nix-darwin",
         "nix-index-database": "nix-index-database",
-        "nixpkgs": "nixpkgs",
-        "noctalia": "noctalia"
+        "nixpkgs": "nixpkgs"
       }
     }
   },

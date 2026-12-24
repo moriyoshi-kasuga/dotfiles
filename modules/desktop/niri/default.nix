@@ -105,6 +105,7 @@ in
 
         # GTK と Chromium 系は XCURSOR_THEME を読まず、portal と settings.ini から cursor を読む
         catppuccin.cursors.enable = true;
+        catppuccin.sources.cursors = pkgs.catppuccin-cursors;
         home.pointerCursor = {
           enable = true;
           size = cursorSize;
@@ -143,6 +144,8 @@ in
 
         # cursor の theme は上の generatedConfigs で xcursor-theme として使う
         catppuccin.cursors.enable = true;
+        # catppuccin/nix の版は cache.nixos.org になく、更新のたびに build が走る
+        catppuccin.sources.cursors = pkgs.catppuccin-cursors;
 
         people.home.imports = [ home ];
 

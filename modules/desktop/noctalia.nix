@@ -1,4 +1,4 @@
-{ inputs, ... }:
+_:
 
 let
   home =
@@ -154,10 +154,7 @@ let
 in
 {
   flake.modules.nixos.pc = {
-    people.home.imports = [
-      inputs.noctalia.homeModules.default
-      home
-    ];
+    people.home.imports = [ home ];
 
     security.pam.services.noctalia = { };
   };
