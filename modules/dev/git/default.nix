@@ -26,6 +26,8 @@ _:
         init.defaultBranch = "main";
         merge.conflictStyle = "zdiff3";
         push.default = "current";
+        # upstream がないと、pull と、ja clean の upstream gone の判定が使えない
+        push.autoSetupRemote = true;
         pull.rebase = true;
         fetch.prune = true;
         rebase.autostash = true;
