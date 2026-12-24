@@ -93,7 +93,7 @@ in
       options.library.libs = lib.mkOption {
         type = lib.types.listOf lib.types.package;
         default = [ ];
-        description = "Libraries installed and exposed to compilers and the dynamic linker in interactive shells.";
+        description = "Libraries installed and exposed to compilers in interactive shells.";
       };
 
       config = {
@@ -107,14 +107,14 @@ in
 
         # pkg-config は PKG_CONFIG_PATH を読むツールなので、ライブラリとしては見せない
         home.packages = libs ++ [ pkgs.pkg-config ];
-        shell.interactiveVariables = rec {
+        shell.interactiveVariables = {
           # pathExists で絞ると IFD になるので、無いかもしれないディレクトリも並べる
           PKG_CONFIG_PATH = lib.concatStringsSep ":" [
             (lib.makeSearchPathOutput "dev" "lib/pkgconfig" libs)
             (lib.makeSearchPathOutput "dev" "share/pkgconfig" libs)
           ];
-          LD_LIBRARY_PATH = lib.makeLibraryPath libs;
-          LIBRARY_PATH = LD_LIBRARY_PATH;
+          # LD_LIBRARY_PATH は渡さない。別の nixpkgs で作ったコマンドが、違う glibc のライブラリを読んで壊れる
+          LIBRARY_PATH = lib.makeLibraryPath libs;
         };
       };
     };

@@ -1,8 +1,8 @@
 _:
 
 {
-  # LD_LIBRARY_PATH などは対話シェルにだけ渡す。
-  # home.sessionVariables だと niri-session 経由で GUI アプリに漏れ、違うライブラリを読み込む
+  # LIBRARY_PATH などは対話シェルにだけ渡す。
+  # home.sessionVariables だと niri-session 経由で GUI アプリにも漏れる
   flake.modules.homeManager.dev =
     { config, lib, ... }:
     let
