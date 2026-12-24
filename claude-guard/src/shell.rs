@@ -5,16 +5,20 @@ use std::io::Cursor;
 use std::sync::LazyLock;
 
 use brush_parser::ast::{
-    AndOr, Command, CommandPrefixOrSuffixItem, CompoundCommand, CompoundList, ExtendedTestExpr,
-    IoFileRedirectTarget, IoRedirect, Pipeline, SimpleCommand, Word,
+    AndOr, Assignment, AssignmentName, AssignmentValue, Command, CommandPrefixOrSuffixItem,
+    CompoundCommand, CompoundList, ExtendedTestExpr, IoFileRedirectTarget, IoRedirect, Pipeline,
+    SeparatorOperator, SimpleCommand, Word,
 };
-use brush_parser::word::{self, TildeExpr, WordPiece, WordPieceWithSource};
+use brush_parser::word::{
+    self, Parameter, ParameterExpr, TildeExpr, WordPiece, WordPieceWithSource,
+};
 use brush_parser::{Parser, ParserOptions};
 use regex::Regex;
 
 use crate::guard::Guard;
 
-/// Stands for the parts of a word only known at run time (variables, command substitutions).
+/// Stands for the parts of a word only known at run time (command substitutions, variables
+/// that vars.rs does not follow).
 /// It survives being parsed again, so scripts handed to a shell keep it.
 const DYNAMIC: &str = "__claude_guard_dynamic__";
 
@@ -99,6 +103,8 @@ const WRAPPER_ARGS: &[&str] = &[
     "--signal",
     "--kill-after",
 ];
+/// Builtins that assign their `name=value` arguments.
+const DECLARATIONS: &[&str] = &["export", "readonly", "declare", "typeset", "local"];
 const SHELLS: &[&str] = &["bash", "sh", "zsh", "dash", "ksh", "fish"];
 
 static ASSIGNMENT: LazyLock<Regex> =
@@ -168,17 +174,42 @@ impl Guard<'_> {
 
     fn list(&mut self, list: &CompoundList, depth: usize) {
         for item in &list.0 {
+            let before = self.vars.known.clone();
             self.pipeline(&item.0.first, depth);
+            // What follows && or || may not run: its variables are known only further along an
+            // unbroken chain of &&.
+            let certain = self.vars.known.clone();
             for next in &item.0.additional {
-                let (AndOr::And(p) | AndOr::Or(p)) = next;
-                self.pipeline(p, depth);
+                match next {
+                    AndOr::And(p) => self.pipeline(p, depth),
+                    AndOr::Or(p) => {
+                        self.vars.known = certain.clone();
+                        self.pipeline(p, depth);
+                        self.vars.known = certain.clone();
+                    }
+                }
             }
+            self.vars.known = match item.1 {
+                SeparatorOperator::Sequence => certain,
+                SeparatorOperator::Async => before,
+            };
         }
     }
 
+    /// Runs `f` for commands that may not run, or run in a subshell: what they assign is
+    /// unknown afterwards.
+    fn scoped(&mut self, f: impl FnOnce(&mut Self)) {
+        let known = self.vars.known.clone();
+        f(self);
+        self.vars.known = known;
+    }
+
     fn pipeline(&mut self, p: &Pipeline, depth: usize) {
+        if let [c] = p.seq.as_slice() {
+            return self.command(c, depth);
+        }
         for c in &p.seq {
-            self.command(c, depth);
+            self.scoped(|g| g.command(c, depth));
         }
     }
 
@@ -186,13 +217,13 @@ impl Guard<'_> {
         match c {
             Command::Simple(s) => self.simple(s, depth),
             Command::Compound(c, redirects) => {
-                self.compound(c, depth);
+                self.scoped(|g| g.compound(c, depth));
                 for r in redirects.iter().flat_map(|r| &r.0) {
                     self.redirect(r, depth);
                 }
             }
             Command::Function(f) => {
-                self.compound(&f.body.0, depth);
+                self.scoped(|g| g.compound(&f.body.0, depth));
                 for r in f.body.1.iter().flat_map(|r| &r.0) {
                     self.redirect(r, depth);
                 }
@@ -202,11 +233,20 @@ impl Guard<'_> {
 
     fn compound(&mut self, c: &CompoundCommand, depth: usize) {
         match c {
-            CompoundCommand::Arithmetic(_) => {}
-            CompoundCommand::ArithmeticForClause(f) => self.list(&f.body.list, depth),
+            CompoundCommand::Arithmetic(a) => self.vars.count_names(&a.expr.value),
+            CompoundCommand::ArithmeticForClause(f) => {
+                for e in [&f.initializer, &f.condition, &f.updater]
+                    .into_iter()
+                    .flatten()
+                {
+                    self.vars.count_names(&e.value);
+                }
+                self.list(&f.body.list, depth);
+            }
             CompoundCommand::BraceGroup(b) => self.list(&b.list, depth),
             CompoundCommand::Subshell(s) => self.list(&s.list, depth),
             CompoundCommand::ForClause(f) => {
+                self.vars.count(&f.variable_name);
                 for w in f.values.iter().flatten() {
                     self.word(w, depth);
                 }
@@ -219,18 +259,21 @@ impl Guard<'_> {
                         self.word(w, depth);
                     }
                     if let Some(l) = &item.cmd {
-                        self.list(l, depth);
+                        self.scoped(|g| g.list(l, depth));
                     }
                 }
             }
             CompoundCommand::IfClause(i) => {
                 self.list(&i.condition, depth);
-                self.list(&i.then, depth);
+                self.scoped(|g| g.list(&i.then, depth));
                 for e in i.elses.iter().flatten() {
-                    if let Some(c) = &e.condition {
-                        self.list(c, depth);
-                    }
-                    self.list(&e.body, depth);
+                    // An elif condition runs only when the ones before fail.
+                    self.scoped(|g| {
+                        if let Some(c) = &e.condition {
+                            g.list(c, depth);
+                        }
+                        g.list(&e.body, depth);
+                    });
                 }
             }
             CompoundCommand::WhileClause(w) | CompoundCommand::UntilClause(w) => {
@@ -271,10 +314,42 @@ impl Guard<'_> {
         if let Some(w) = &s.word_or_name {
             args.push(self.word(w, depth));
         }
-        for item in suffix {
+        for item in suffix.clone() {
             self.item(item, &mut args, depth);
         }
         self.check_call(args, depth);
+
+        // `W=x cmd` sets W only for cmd, and `$W` in its words is still the old value.
+        for item in prefix {
+            if let CommandPrefixOrSuffixItem::AssignmentWord(a, _) = item {
+                self.vars.count(a.name.base_name());
+                if s.word_or_name.is_none() {
+                    self.assign(a, depth);
+                }
+            }
+        }
+        let name = s.word_or_name.as_ref().map_or("", |w| w.value.as_str());
+        if DECLARATIONS.contains(&name) {
+            // Counted in count_builtin. With options (-n, -u) the value may be another.
+            let assignments: Option<Vec<_>> = suffix
+                .map(|i| match i {
+                    CommandPrefixOrSuffixItem::AssignmentWord(a, _) => Some(a),
+                    _ => None,
+                })
+                .collect();
+            for a in assignments.into_iter().flatten() {
+                self.assign(a, depth);
+            }
+        }
+    }
+
+    fn assign(&mut self, a: &Assignment, depth: usize) {
+        if let (AssignmentName::VariableName(name), AssignmentValue::Scalar(w), false) =
+            (&a.name, &a.value, a.append)
+        {
+            let value = self.word(w, depth);
+            self.vars.set(name, &value);
+        }
     }
 
     fn item(&mut self, item: &CommandPrefixOrSuffixItem, args: &mut Vec<Arg>, depth: usize) {
@@ -284,7 +359,9 @@ impl Guard<'_> {
             | CommandPrefixOrSuffixItem::AssignmentWord(_, w) => {
                 args.push(self.word(w, depth));
             }
-            CommandPrefixOrSuffixItem::ProcessSubstitution(_, s) => self.list(&s.list, depth),
+            CommandPrefixOrSuffixItem::ProcessSubstitution(_, s) => {
+                self.scoped(|g| g.list(&s.list, depth));
+            }
         }
     }
 
@@ -294,7 +371,9 @@ impl Guard<'_> {
                 IoFileRedirectTarget::Filename(w) | IoFileRedirectTarget::Duplicate(w) => {
                     self.word(w, depth);
                 }
-                IoFileRedirectTarget::ProcessSubstitution(_, s) => self.list(&s.list, depth),
+                IoFileRedirectTarget::ProcessSubstitution(_, s) => {
+                    self.scoped(|g| g.list(&s.list, depth));
+                }
                 IoFileRedirectTarget::Fd(_) => {}
             },
             IoRedirect::OutputAndError(w, _) | IoRedirect::HereString(_, w) => {
@@ -341,7 +420,7 @@ impl Guard<'_> {
                     self.pieces(inner, out, depth);
                 }
                 WordPiece::CommandSubstitution(s) | WordPiece::BackquotedCommandSubstitution(s) => {
-                    self.check_script(s, depth + 1);
+                    self.scoped(|g| g.check_script(s, depth + 1));
                     out.push_str(DYNAMIC);
                 }
                 // `~` is the home directory, so that `cd ~/repo` can be followed.
@@ -349,9 +428,18 @@ impl Guard<'_> {
                     Ok(home) if home.starts_with('/') => out.push_str(&home),
                     _ => out.push_str(DYNAMIC),
                 },
-                WordPiece::TildeExpansion(_)
-                | WordPiece::ParameterExpansion(_)
-                | WordPiece::ArithmeticExpression(_) => out.push_str(DYNAMIC),
+                // $W and ${W} only; the other forms change the value.
+                WordPiece::ParameterExpansion(ParameterExpr::Parameter {
+                    parameter: Parameter::Named(name),
+                    indirect: false,
+                }) => out.push_str(self.vars.known.get(name).map_or(DYNAMIC, String::as_str)),
+                WordPiece::ArithmeticExpression(e) => {
+                    self.vars.count_names(&e.value);
+                    out.push_str(DYNAMIC);
+                }
+                WordPiece::TildeExpansion(_) | WordPiece::ParameterExpansion(_) => {
+                    out.push_str(DYNAMIC);
+                }
             }
         }
     }
@@ -366,7 +454,10 @@ impl Guard<'_> {
                         "A script only known at run time (`{s}`) needs the user's confirmation."
                     ));
                 }
+                // Another shell does not see the variables of this one.
+                let outer = std::mem::take(&mut self.vars.known);
                 self.check_script(s.as_str(), depth + 1);
+                self.vars.known = outer;
             }
         }
     }

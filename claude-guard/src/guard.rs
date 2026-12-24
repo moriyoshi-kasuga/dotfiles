@@ -8,6 +8,7 @@ use serde_json::{Map, Value};
 
 use crate::config::Config;
 use crate::shell::{Arg, Call};
+use crate::vars::Vars;
 
 /// The reasons to block or ask. Blocking wins over asking.
 #[derive(Default)]
@@ -22,6 +23,7 @@ pub struct Guard<'a> {
     /// there. Empty when unknown.
     pub cwd: String,
     pub verdict: Verdict,
+    pub vars: Vars,
 
     // Known once the whole command is checked.
     /// The arguments after each `git push`.
@@ -45,20 +47,32 @@ struct Input {
 
 pub fn check(cfg: &Config, input: &str) -> anyhow::Result<Verdict> {
     let input: Input = serde_json::from_str(input).context("reading the hook input")?;
-    let mut g = Guard {
-        cfg,
-        cwd: input.cwd,
-        verdict: Verdict::default(),
-        pushes: vec![],
-        dirs: vec![],
-        dir_unknown: false,
-        github_write: false,
-    };
-    if input.tool_name == "Bash" {
-        let command = input.tool_input.get("command").and_then(Value::as_str);
-        g.check_bash(command.unwrap_or(""));
+    if input.tool_name != "Bash" {
+        return Ok(Verdict::default());
     }
+    let command = input.tool_input.get("command").and_then(Value::as_str);
+    let command = command.unwrap_or("");
+    // The first pass only counts how often each variable is set.
+    let mut first = Guard::new(cfg, &input.cwd, Vars::default());
+    first.check_script(command, 0);
+    let mut g = Guard::new(cfg, &input.cwd, first.vars.second_pass());
+    g.check_bash(command);
     Ok(g.verdict)
+}
+
+impl<'a> Guard<'a> {
+    fn new(cfg: &'a Config, cwd: &str, vars: Vars) -> Self {
+        Guard {
+            cfg,
+            cwd: cwd.into(),
+            verdict: Verdict::default(),
+            vars,
+            pushes: vec![],
+            dirs: vec![],
+            dir_unknown: false,
+            github_write: false,
+        }
+    }
 }
 
 impl Guard<'_> {
@@ -90,6 +104,7 @@ impl Guard<'_> {
         let Some(first) = w.first() else {
             return;
         };
+        self.vars.count_builtin(w);
         // The wrappers' -C (env -C dir). git's own -C is in check_git.
         let pre = &c.args[..c.start];
         for (i, a) in pre.iter().enumerate() {
@@ -126,7 +141,7 @@ impl Guard<'_> {
         }
     }
 
-    /// Adds a directory that a command may go to. Only literal absolute paths without `..` are
+    /// Adds a directory that a command may go to. Only known absolute paths without `..` are
     /// followed: `..` depends on symlinks (cd -P), and relative paths on the cd before.
     pub fn chdir(&mut self, p: Option<&Arg>) {
         match p {

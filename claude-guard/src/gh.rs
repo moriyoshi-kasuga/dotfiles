@@ -214,7 +214,7 @@ impl Guard<'_> {
         if repos.is_empty() {
             if REPO_GROUPS.contains(&group) {
                 // Blocked rather than asked, so that Claude adds -R instead of the user being asked.
-                self.block(format!("`{name}` must name its repository with a literal `-R owner/repo` instead of relying on the current directory. Write the literal string in every call, even when calling `gh` many times: a variable or command substitution in `-R` cannot be checked and asks the user."));
+                self.block(format!("`{name}` must name its repository with a literal `-R owner/repo` instead of relying on the current directory. Write the literal string in every call, even when calling `gh` many times: a command substitution in `-R`, or a variable not assigned exactly once to a literal, cannot be checked and asks the user."));
             } else {
                 self.ask(format!("`{name}` needs the user's confirmation."));
             }

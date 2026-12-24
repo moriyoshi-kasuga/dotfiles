@@ -16,6 +16,7 @@ mod guard;
 mod shell;
 #[cfg(test)]
 mod tests;
+mod vars;
 
 use std::io::Read;
 use std::process::ExitCode;
