@@ -106,8 +106,9 @@ let
           '';
         };
         settings = {
-          disableArtifact = true;
-          diffTool = "terminal";
+          enableArtifact = false;
+          # claude.ai の skill は使わない。説明が毎回 context に入る
+          syncClaudeAiSkills = false;
           enabledPlugins = {
             "cc-plugin-diff@builtin" = false;
           };
