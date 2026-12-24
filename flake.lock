@@ -232,24 +232,7 @@
         "nix-darwin": "nix-darwin",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
-        "noctalia": "noctalia",
-        "wallpapers": "wallpapers"
-      }
-    },
-    "wallpapers": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794996277,
-        "narHash": "sha256-eQSsccDNEPwMq/k6PYkbFOtrRwJ3PZEBPER12gJnuz0=",
-        "owner": "dharmx",
-        "repo": "walls",
-        "rev": "e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "dharmx",
-        "repo": "walls",
-        "type": "github"
+        "noctalia": "noctalia"
       }
     }
   },
