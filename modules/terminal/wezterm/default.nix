@@ -47,11 +47,13 @@ in
       };
     };
 
-  flake.modules.darwin.pc = {
-    people.home.imports = [ home ];
+  flake.modules.darwin.pc =
+    { pkgs, ... }:
+    {
+      people.home.imports = [ home ];
 
-    homebrew.casks = [
-      "wezterm"
-    ];
-  };
+      environment.systemPackages = [
+        pkgs.wezterm
+      ];
+    };
 }
