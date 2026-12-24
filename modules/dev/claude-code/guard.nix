@@ -37,9 +37,10 @@ let
     "gh secret set"
   ];
 
+  # 先頭の // はファイルシステムの root。付けないと、起動したディレクトリの下にしか効かない
   deniedPaths = [
-    ".env"
-    ".env.*"
+    "//**/.env"
+    "//**/.env.*"
   ];
 
   # claude-guard（repository root）に渡す設定。guard は gh と git push の書き込み先を、
