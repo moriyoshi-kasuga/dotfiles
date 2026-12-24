@@ -9,8 +9,7 @@ return {
       local lint = require("lint")
 
       lint.linters_by_ft = {
-        sh = { "shellcheck" },
-        bash = { "shellcheck" },
+        -- bash-language-server runs shellcheck itself.
         dockerfile = { "hadolint" },
       }
 
