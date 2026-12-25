@@ -119,6 +119,16 @@ in
       };
     };
 
+  # 配布バイナリは dev を入れない host (sv-main など) でも動かす
+  flake.modules.nixos.base =
+    { pkgs, ... }:
+    {
+      programs.nix-ld = {
+        enable = true;
+        libraries = headlessLinuxLibs pkgs;
+      };
+    };
+
   flake.modules.nixos.dev =
     {
       config,
@@ -127,16 +137,11 @@ in
       ...
     }:
     let
-      libs =
-        headlessLinuxLibs pkgs
-        ++ lib.optionals config.services.graphical-desktop.enable (guiLinuxLibs pkgs);
+      guiLibs = lib.optionals config.services.graphical-desktop.enable (guiLinuxLibs pkgs);
     in
     {
-      programs.nix-ld = {
-        enable = true;
-        libraries = libs;
-      };
-      people.home.library.libs = libs;
+      programs.nix-ld.libraries = guiLibs;
+      people.home.library.libs = headlessLinuxLibs pkgs ++ guiLibs;
     };
 
   flake.modules.darwin.dev.people.home.imports = [ darwinHome ];
