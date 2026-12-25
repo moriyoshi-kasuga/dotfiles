@@ -7,6 +7,7 @@ _:
       home.packages = with pkgs; [
         python3
         chromedriver
+        python314Packages.pillow
       ];
 
       programs.uv = {
