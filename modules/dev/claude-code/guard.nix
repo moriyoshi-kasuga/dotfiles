@@ -9,6 +9,8 @@ let
     "doas"
     "run0"
     "pkexec"
+    "ssh"
+    "tailscale"
     # system の適用
     "nixos-rebuild switch"
     "nixos-rebuild boot"
