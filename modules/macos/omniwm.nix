@@ -6,6 +6,7 @@ _:
       programs.omniwm.enable = true;
       # 0.9 から settings.toml は読まれず、home-manager は settings.luau を書けない
       xdg.configFile."omniwm/settings.luau".source = ./omniwm.luau;
+      xdg.configFile."omniwm/init.luau".source = ./omniwm-init.luau;
     };
 
     system.defaults = {

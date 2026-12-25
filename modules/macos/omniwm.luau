@@ -143,7 +143,7 @@ local settings: OmniWMSettings = {
     { id = "move.right", binding = "Command+Right Bracket" },
     { id = "consumeWindowIntoColumn", binding = "Command+Comma" },
     { id = "expelWindowFromColumn", binding = "Command+Period" },
-    { id = "toggleContainerFullPrimarySpan", binding = "Shift+Command+F" },
+    -- 全幅の切り替え（Shift+Command+F）はomniwm-init.luauで割り当てる
     { id = "toggleFullscreen", binding = "Control+Command+F" },
     { id = "toggleNativeFullscreen", binding = "Control+Shift+Command+F" },
     -- niriのtoggle-window-floatingに相当する

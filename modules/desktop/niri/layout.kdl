@@ -23,8 +23,9 @@ layout {
     proportion 1.0
   }
 
+  // windows.kdl の open-maximized で全幅で開くので、これは最大化を解除したときの幅になる
   default-column-width {
-    proportion 1.0
+    proportion 0.5
   }
 
   focus-ring {
