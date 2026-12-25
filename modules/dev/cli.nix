@@ -19,7 +19,35 @@ _:
       ];
 
       programs = {
-        yazi.enable = true;
+        yazi = {
+          enable = true;
+          settings = {
+            mgr = {
+              ratio = [
+                0
+                3
+                4
+              ];
+            };
+          };
+          plugins = {
+            zoom = pkgs.yaziPlugins.zoom;
+          };
+          keymap = {
+            mgr.prepend_keymap = [
+              {
+                on = [ "+" ];
+                run = "plugin zoom 1";
+                desc = "Zoom in preview image";
+              }
+              {
+                on = [ "-" ];
+                run = "plugin zoom -1";
+                desc = "Zoom out preview image";
+              }
+            ];
+          };
+        };
         fd.enable = true;
         bat.enable = true;
         jq.enable = true;
