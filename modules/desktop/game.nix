@@ -16,6 +16,7 @@ _:
         r2modman
         modrinth-app
         prismlauncher
+        blockbench
       ];
 
       programs.steam = {
