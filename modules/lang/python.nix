@@ -5,9 +5,15 @@ _:
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
-        python3
         chromedriver
-        python314Packages.pillow
+        (pkgs.python3.withPackages (
+          ps: with ps; [
+            numpy
+            pillow
+            nbtlib
+            opensimplex
+          ]
+        ))
       ];
 
       programs.uv = {
