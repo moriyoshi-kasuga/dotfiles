@@ -26,12 +26,8 @@ let
           blocklist = [ ];
           plugins_order = [
             "deepfilternet#0"
-            "autogain#0"
-            "compressor#0"
           ];
           "deepfilternet#0" = { };
-          "autogain#0".target = -5.0;
-          "compressor#0" = { };
         };
       };
 
