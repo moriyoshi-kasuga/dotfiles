@@ -189,6 +189,7 @@ let
           };
           tui = "fullscreen";
           language = "Japanese";
+          voice.enabled = true;
           env = {
             CLAUDE_CODE_SHELL = "${pkgs.bash}/bin/bash";
             DISABLE_ERROR_REPORTING = "1";
