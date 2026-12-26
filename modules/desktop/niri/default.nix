@@ -90,6 +90,11 @@ in
             HOME=$TMPDIR niri validate -c $out/config.kdl
           '';
 
+      imvCopyPath = pkgs.writeShellScript "_imv-copy-path" ''
+        ${pkgs.coreutils}/bin/realpath --no-symlinks -- "$imv_current_file" \
+          | ${pkgs.wl-clipboard}/bin/wl-copy --trim-newline --type text/plain
+      '';
+
       home = {
         # catppuccin/nix の imv の theme は IFD で、Mac の flake check が通らない。同じ 3 色を palette から書く
         programs.imv = {
@@ -99,6 +104,7 @@ in
             overlay_text_color = "text";
             overlay_background_color = "crust";
           };
+          settings.binds.y = "exec ${imvCopyPath}";
         };
         catppuccin.imv.enable = false;
         programs.mpv.enable = true;
