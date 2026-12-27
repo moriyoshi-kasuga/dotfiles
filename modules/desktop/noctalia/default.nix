@@ -94,6 +94,9 @@ let
             # noctalia の再起動や OOM kill にアプリを巻き込まない
             launch_apps_as_systemd_services = true;
 
+            # 入力欄で Ctrl-W などの行編集キーを使う。Ctrl-A は全選択でなく行頭への移動になる
+            readline_shortcuts = true;
+
             # 他に polkit エージェントがない
             polkit_agent = true;
 
