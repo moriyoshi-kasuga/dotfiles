@@ -1,4 +1,4 @@
-_:
+{ lib, ... }:
 
 let
   home =
@@ -74,6 +74,9 @@ let
         NoDisplay=true
       '';
 
+      # この場所の plugin は source を宣言しなくても見つかる
+      xdg.dataFile."noctalia/plugins/open-path".source = ./open-path;
+
       programs.noctalia = {
         enable = true;
         customPalettes.${paletteName} = palette;
@@ -83,6 +86,7 @@ let
           bar.main.enabled = false;
           dock.enabled = false;
           weather.enabled = false;
+          plugins.enabled = [ "mori/open-path" ];
 
           shell = {
             font_family = osConfig.style.fonts.monospaceFont.family;
@@ -153,6 +157,18 @@ let
     };
 in
 {
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        noctalia-plugins = pkgs.runCommand "noctalia-plugins" { nativeBuildInputs = [ pkgs.noctalia ]; } ''
+          export HOME=$TMPDIR
+          noctalia plugins lint ${./open-path}
+          touch "$out"
+        '';
+      };
+    };
+
   flake.modules.nixos.pc = {
     people.home.imports = [ home ];
 

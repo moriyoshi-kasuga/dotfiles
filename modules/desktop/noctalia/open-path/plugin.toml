@@ -1,0 +1,25 @@
+id = "mori/open-path"
+name = "Open Path"
+version = "1.0.0"
+# 24: runAsync に引数の配列を渡す
+plugin_api = 24
+author = "mori"
+icon = "folder-open"
+description = "Open a file or directory by its path."
+dependencies = ["systemd-run", "xdg-open"]
+
+# ~/ や file:// で始まる入力は prefix なしでも届く
+[[launcher_provider]]
+id = "open"
+entry = "open.luau"
+prefix = "open"
+glyph = "folder-open"
+include_in_global_search = true
+
+# / で始まる入力は prefix として扱われ、検索には届かない。
+# 貼り付けた /home/... を受けるために、/home/ そのものを prefix にする
+[[launcher_provider]]
+id = "home"
+entry = "home.luau"
+prefix = "home/"
+glyph = "home"
