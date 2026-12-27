@@ -33,11 +33,24 @@ return {
       -- to the JVM. Setting cmd makes nvim-metals append nothing.
       config.cmd = { "metals" }
 
+      -- Nested under `metals` to skip nvim-metals' check of setting names: it only
+      -- knows automaticImportBuild, but metals 1.6.9 reads autoImportBuilds.
+      -- Misspelled names are not reported either.
       config.settings = {
-        useGlobalExecutable = true,
-        -- runs bloopInstall without gradle's configuration cache, which
-        -- gradle-bloop does not support (modules/lang/scala.nix)
-        gradleScript = vim.fn.exepath("metals-gradle"),
+        metals = {
+          useGlobalExecutable = true,
+          -- runs bloopInstall without gradle's configuration cache, which
+          -- gradle-bloop does not support (modules/lang/scala.nix)
+          gradleScript = vim.fn.exepath("metals-gradle"),
+          inlayHints = {
+            inferredTypes = { enable = true },
+            hintsInPatternMatch = { enable = true },
+          },
+          -- re-import without asking when the build definition changes
+          autoImportBuilds = "all",
+          -- prefer the BSP server of the build tool (mill, sbt) over Bloop
+          defaultBspToBuildTool = true,
+        },
       }
 
       config.handlers = {
