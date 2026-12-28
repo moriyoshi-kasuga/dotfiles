@@ -21,6 +21,10 @@ set scrolloff=4
 set sidescrolloff=8
 set virtualedit=block
 set termguicolors
+" dev を持つホストでは catppuccin が上書きする。配色でサーバーを見分ける
+set background=dark
+let g:gruvbox_material_background = 'medium'
+colorscheme gruvbox-material
 set list
 set listchars=tab:>\ ,trail:-,nbsp:+
 

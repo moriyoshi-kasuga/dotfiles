@@ -8,6 +8,7 @@ _:
         enable = true;
         # クリップボードは OSC 52 なので、vim-full は要らない
         packageConfigurable = pkgs.vim;
+        plugins = [ pkgs.vimPlugins.gruvbox-material ];
         extraConfig = builtins.readFile ./vimrc;
       };
     };
