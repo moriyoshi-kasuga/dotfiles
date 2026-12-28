@@ -122,6 +122,13 @@ let
           control_center = {
             sidebar = "none";
             sidebar_section = "none";
+            shortcuts = map (type: { inherit type; }) [
+              "wifi"
+              "bluetooth"
+              "notification"
+              "power_profile"
+              "mic_mute"
+            ];
           };
 
           osd.kinds = {
