@@ -12,6 +12,16 @@ let
       ];
     };
 
+  darwinOpen =
+    { pkgs, ... }:
+    {
+      home.packages = [
+        (pkgs.writeShellScriptBin "xdg-open" ''
+          exec /usr/bin/open "$@"
+        '')
+      ];
+    };
+
   linuxNotify =
     { pkgs, ... }:
     {
@@ -58,6 +68,7 @@ in
     };
 
   flake.modules.darwin.dev.people.home.imports = [ darwinNotify ];
+  flake.modules.darwin.pc.people.home.imports = [ darwinOpen ];
   flake.modules.nixos.dev.people.home.imports = [ linuxNotify ];
   flake.modules.nixos.pc.people.home.imports = [ linuxDesktop ];
 }
