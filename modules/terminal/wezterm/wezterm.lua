@@ -119,6 +119,11 @@ config.keys = {
   -- Window
   { key = "n", mods = "CMD", action = act.SpawnWindow },
 
+  -- Clipboard
+  { key = "v", mods = "CTRL", action = act.PasteFrom("Clipboard") },
+  -- CTRL-v is taken by paste, so send the raw key from here
+  { key = "v", mods = "CTRL|SHIFT", action = act.SendKey({ key = "v", mods = "CTRL" }) },
+
   -- Scrollback search and copy mode are tmux's job. QuickSelect only reads
   -- the visible screen, so it still works inside tmux.
   { key = "Space", mods = "CTRL|SHIFT", action = act.QuickSelect },
@@ -133,5 +138,9 @@ config.keys = {
     action = toggle_override("window_padding", { left = 0, right = 0, top = 0, bottom = 0 }),
   },
 }
+
+if is_darwin then
+  table.insert(config.keys, { key = "v", mods = "CMD", action = act.PasteFrom("Clipboard") })
+end
 
 return config
