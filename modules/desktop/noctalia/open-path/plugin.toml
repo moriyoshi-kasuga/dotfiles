@@ -17,9 +17,15 @@ glyph = "folder-open"
 include_in_global_search = true
 
 # / で始まる入力は prefix として扱われ、検索には届かない。
-# 貼り付けた /home/... を受けるために、/home/ そのものを prefix にする
+# 貼り付けた /home/... や /tmp/... を受けるために、/home/ と /tmp/ そのものを prefix にする
 [[launcher_provider]]
 id = "home"
 entry = "home.luau"
 prefix = "home/"
 glyph = "home"
+
+[[launcher_provider]]
+id = "tmp"
+entry = "tmp.luau"
+prefix = "tmp/"
+glyph = "folder"
