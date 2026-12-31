@@ -77,25 +77,42 @@ let
                 ];
           }
           {
-            # macOS の日本語 IME は変換中の Ctrl+H で文字を消さない。
-            # 英字入力のときは端末などに Ctrl+H をそのまま送るため、日本語入力のときだけ変える
-            description = "Ctrl+H to Backspace while Japanese input";
-            manipulators = [
-              {
-                type = "basic";
-                from = {
-                  key_code = "h";
-                  modifiers.mandatory = [ "control" ];
-                };
-                to = [ { key_code = "delete_or_backspace"; } ];
-                conditions = [
+            # macOS の日本語 IME は変換中の Ctrl+H で文字を消さず、Ctrl+N と Ctrl+P で候補を移動しない。
+            # 英字入力のときは端末などに元のキーをそのまま送るため、日本語入力のときだけ変える
+            description = "Ctrl+H to Backspace, Ctrl+N to Down, Ctrl+P to Up while Japanese input";
+            manipulators =
+              map
+                (
+                  { from, to }:
                   {
-                    type = "input_source_if";
-                    input_sources = [ { language = "^ja$"; } ];
+                    type = "basic";
+                    from = {
+                      key_code = from;
+                      modifiers.mandatory = [ "control" ];
+                    };
+                    to = [ { key_code = to; } ];
+                    conditions = [
+                      {
+                        type = "input_source_if";
+                        input_sources = [ { language = "^ja$"; } ];
+                      }
+                    ];
+                  }
+                )
+                [
+                  {
+                    from = "h";
+                    to = "delete_or_backspace";
+                  }
+                  {
+                    from = "n";
+                    to = "down_arrow";
+                  }
+                  {
+                    from = "p";
+                    to = "up_arrow";
                   }
                 ];
-              }
-            ];
           }
         ];
       }
