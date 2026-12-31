@@ -28,6 +28,8 @@ in
           home."lang.rust"
           home."lang.toml"
           home."lang.web"
+          home."lang.java"
+          home."lang.scala"
         ];
       }
     ];
