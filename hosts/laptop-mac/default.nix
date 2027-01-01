@@ -30,6 +30,7 @@ in
           home."lang.web"
           home."lang.java"
           home."lang.scala"
+          home."lang.python"
         ];
       }
     ];
